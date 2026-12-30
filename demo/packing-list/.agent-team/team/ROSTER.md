@@ -9,7 +9,6 @@ The agents set up for Packing List, and what the user has settled about how they
 | Design Agent | <repo> · Design Agent | /a-team-design-agent | Main checkout; each change in its own worktree | Product designer and design coordinator: briefs, first drafts in Claude Design, design review, design QA. Proposes; the user decides | Briefs, drafts, design references |
 | DevOps Agent | <repo> · DevOps Agent | /a-team-devops-agent | Main checkout; each release PR in its own worktree | The only agent that merges; batches cleanup; on the user's ask, releases and deploys by the release playbook | Release tags; `.agent-team/release/` (the release playbook and release notes) |
 | Code Review Agent | <repo> · Code Review Agent | /a-team-code-review-agent | Main checkout; reviews in its own review worktree | Reviews every PR before it merges and approves a specific commit; never fixes code | Its review worktree |
-
 | Builder Agent (one per item; several may run) | <repo> · Builder Agent N (numbered by the team at join, fixed for the session; every message names its item first) | /a-team-builder-agent | Its own worktree (the session switches into it) | Builds one item; plans first; opens the PR | Its branch |
 
 ## Standing decisions

@@ -3,6 +3,7 @@
 import copy
 import datetime
 import importlib.util
+import itertools
 import json
 import os
 import re
@@ -3095,6 +3096,44 @@ class InstallScript(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("linked worktree", result.stderr)
 
+
+
+class RosterAfterAnUpdate(unittest.TestCase):
+    AGENTS = {"lead": "Lead Agent", "product_manager": "Product Manager Agent", "design": "Design Agent",
+              "devops": "DevOps Agent", "builder": "Builder Agent", "reviewer": "Code Review Agent"}
+
+    @staticmethod
+    def rows(repo):
+        """The first cell of each row of the roster's table, which ends at the first other line."""
+        lines = slurp(os.path.join(repo, ".agent-team/team/ROSTER.md")).splitlines()
+        start = next(i for i, line in enumerate(lines) if line.startswith("|---"))
+        return [line.split("|")[1].split(" (")[0].strip()
+                for line in itertools.takewhile(lambda x: x.startswith("|"), lines[start + 1:])]
+
+    def test_every_agent_is_a_row_of_one_table(self):
+        for left_out in (None, "reviewer", "builder", "design"):
+            answers = json.loads(json.dumps(EXAMPLE))
+            if left_out:
+                answers["agents"][left_out] = False
+            repo = new_repo()
+            run(answers, repo)
+            self.assertEqual(set(self.rows(repo)), {n for a, n in self.AGENTS.items() if a != left_out}, left_out)
+
+    def test_the_lead_corrects_the_roster_an_update_leaves_alone(self):
+        answers = json.loads(json.dumps(EXAMPLE))
+        answers["agents"]["reviewer"] = False
+        repo = new_repo()
+        run(answers, repo)
+        run(EXAMPLE, repo)                                   # the update adds the Code Review Agent
+        self.assertNotIn("Code Review Agent", self.rows(repo))
+        duties = slurp(os.path.join(repo, ".agent-team/skills/a-team/lead-duties.md"))
+        self.assertIn('compare its table with the agents CLAUDE.local.md "Session roles" lists', duties)
+        roles = slurp(os.path.join(repo, "CLAUDE.local.md")).split("## Session roles")[1].split("agent-team:end")[0]
+        for name in self.AGENTS.values():                    # the list the Lead compares with is complete
+            self.assertIn(f"**{name}", roles)
+        run(answers, repo)                                   # ...and drops an agent an update removes
+        roles = slurp(os.path.join(repo, "CLAUDE.local.md")).split("## Session roles")[1].split("agent-team:end")[0]
+        self.assertNotIn("**Code Review Agent", roles)
 
 
 class Demo(unittest.TestCase):

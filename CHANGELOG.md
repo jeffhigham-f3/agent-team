@@ -2,6 +2,12 @@
 
 What each version means for a team running the framework. A team gets these at its next `/agent-team update`, and `team.py version` lists the ones it doesn't have yet. Newest first, with one `## X.Y.Z (YYYY-MM-DD)` heading per version, matching `skill/agent-team/VERSION`.
 
+## 1.0.1 (2026-12-29)
+
+### Fixed
+- **An agent added or removed by an update now reaches the roster.** The Lead compares the roster with the team's agents on start and after an update, and corrects the rows.
+- **The Builder's row is part of the roster's table** in new installs. A blank line used to cut it off.
+
 ## 1.0.0 (2026-12-29)
 
 ### Added

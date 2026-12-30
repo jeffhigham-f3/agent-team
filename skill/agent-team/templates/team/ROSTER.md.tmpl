@@ -9,8 +9,7 @@ The agents set up for {{project.name}}, and what the user has settled about how 
 {{/if}}{{#if agents.design}}| Design Agent | <repo> · Design Agent | /a-team-design-agent | Main checkout; each change in its own worktree | Product designer and design coordinator: briefs, first drafts in {{design.tool_name}}, design review, design QA. Proposes; {{deciders.design}} decides | Briefs, drafts, design references{{#if design.has_tokens}}, design-system pushes{{/if}}{{#if design.pulls}}, the pinned design-system copy{{/if}} |
 {{/if}}{{#if agents.devops}}| DevOps Agent | <repo> · DevOps Agent | /a-team-devops-agent | Main checkout{{#if rm.release}}; each release PR in its own worktree{{/if}} | The only agent that merges; batches cleanup{{#if rm.release}}; on the user's ask, releases and deploys by the release playbook{{/if}} | {{#if rm.release}}Release tags; `{{paths.release_rel}}/` (the release playbook and release notes){{else}}Nothing{{/if}} |
 {{/if}}{{#if agents.reviewer}}| Code Review Agent | <repo> · Code Review Agent | /a-team-code-review-agent | Main checkout; reviews in its own review worktree | Reviews every PR before it merges and approves a specific commit; never fixes code | Its review worktree |
-{{/if}}
-{{#if agents.builder}}| Builder Agent (one per item; several may run) | <repo> · Builder Agent N (numbered by the team at join, fixed for the session; every message names its item first) | /a-team-builder-agent | Its own worktree (the session switches into it) | Builds one item; plans first; opens the PR | Its branch |
+{{/if}}{{#if agents.builder}}| Builder Agent (one per item; several may run) | <repo> · Builder Agent N (numbered by the team at join, fixed for the session; every message names its item first) | /a-team-builder-agent | Its own worktree (the session switches into it) | Builds one item; plans first; opens the PR | Its branch |
 {{/if}}
 ## Standing decisions
 
