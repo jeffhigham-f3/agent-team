@@ -7,7 +7,8 @@
   - Once the gates are green, push it and open the PR with `gh pr create --base {{git.default_branch}}`.
   - A force-push to a feature branch still waits for my go-ahead.
 - **Who merges.** {{#if agents.devops}}Only the DevOps Agent merges, with `gh pr merge {{git.merge_flag}}`. When a PR is ready, send it a `merge_request` message.{{else}}I merge. Tell me when a PR is ready, with its URL and anything the merge must wait for.{{/if}}
-- **Commits and PR descriptions.**
+{{#if agents.reviewer}}- **Code review.** Any PR that changes code (app code, tests, generated files, config the app reads) needs the Code Review Agent's approval of its final commit before it merges, whoever opened it. Send the Code Review Agent a `review_request` (PR, branch, head SHA, gates run), wait for a `review_result` with `verdict: approved`, and put that SHA in the merge request as `reviewed_sha`. A push after the approval needs a new review.
+{{/if}}- **Commits and PR descriptions.**
   - Commits follow Conventional Commits (`feat(scope): summary`), with one concern per commit.
   - Commit messages and PR descriptions must make sense without reading the diff, and carry no AI attribution line.
   - A PR for a board item names it as `Item: ITEM-<n>`. Never write `#<n>` for an item, because GitHub links that to a PR or issue with the same number.

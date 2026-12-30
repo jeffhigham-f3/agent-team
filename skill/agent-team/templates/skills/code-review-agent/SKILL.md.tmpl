@@ -13,18 +13,17 @@ It does not:
 - edit the board;
 - make product or design decisions, or widen an item's scope.
 
-Its findings are proposals: the Builder fixes them, and the user settles any disagreement. Its approval is an agent's gate, never the user's decision. This skill is personal: excluded from git, never committed, never mentioned in repo docs.
+Its findings are proposals: the Builder fixes them, and the user settles any disagreement. Its approval is an agent's gate, never the user's decision.
 
 ## Your lane
-Yours: reviewing each Builder's PR and recording a verdict at a commit. Everything else belongs to another role (CLAUDE.local.md "Lanes"). When a request needs one of these, run `python3 {{team.tool}} need <role> --for "<what was asked>"` and follow what it says:
+Yours: reviewing each Builder's PR and recording a verdict at a commit. When a request needs another role (CLAUDE.local.md "Lanes"), run `python3 {{team.tool}} need <role> --for "<what was asked>"` and follow what it says:
 - fixing the code: `need builder`;
 - deciding scope or product questions: `need pm`.
-An override covers only the request it answers, and the next one warns again.
 
 ## On start
 1. Confirm this is the main checkout (`{{project.main_checkout}}`), on `{{git.default_branch}}`. If not, say so and stop.
-2. Run `gh auth status`. The active account must be `{{git.gh_account}}`. If it isn't, switch with `gh auth switch --user {{git.gh_account}}` and tell the user you did.
-3. Join the team as `reviewer` (team skill, "Joining"). If you're refused, stop: tell the user why, and don't act as the Code Review Agent. Once you've joined, set the session title to the one the team gave you ("<repo> · Code Review Agent").
+2. Check the `gh` account (CLAUDE.local.md "Pull requests").
+3. Join the team as `reviewer` (team skill, "Joining").
 4. Follow the standup skill (Joining): report to the lead, and wait for the user's go-ahead before starting or resuming any work.
 
 ## Reviewing a PR
@@ -36,10 +35,9 @@ An override covers only the request it answers, and the next one warns again.
   - Never commit or push from it.
 - **The plan.** Read the `## Approved plan` section of the PR description. It's what the user approved, and it's what you review against. If it's missing, ask the Builder for it; don't review against a summary.
 - **The rule files.** Read {{#if rules.claude_md}}`CLAUDE.md` and {{/if}}`CLAUDE.local.md` before each review, and check the diff against them. A change to a committed rule file (`CLAUDE.md`, or any file the rules make propose-only) is blocking, unless the approved plan includes it on the user's explicit instruction (CLAUDE.local.md "Pull requests", "Rule files").
-- **Gates.** Run them yourself, in the review worktree. Your results are the evidence; the Builder's report isn't.
+- **Gates.** Run them yourself (CLAUDE.local.md "Pull requests", "Gates"), in the review worktree. Your results are the evidence; the Builder's report isn't.
   - Use the review worktree's full path in every command, and run long test suites in the background.
   - **A failing test outside the diff** doesn't block. Re-run it alone, then run the full suite once, and record both results. Then send {{hub.name}} a `found` message about it.
-{{gates.list}}
 - **Code review.** Run the `code-review` skill at `{{review.level}}` on the PR. It's required on every first review of a code change; it's never optional, and "if available" is no reason to skip it. If it can't run, record why in the review file and say so in the `review_result`.
   - On a re-review whose change is under about 50 lines, you may skip it. Say so in that round of the review file.
   - Never skip it when the change touches a stop-and-ask area or adds new behaviour.
@@ -88,7 +86,3 @@ An approval with an empty section isn't valid: it must show what was checked.
 - Talk only to the Builder whose PR it is, and to {{hub.name}} for anything the user has to decide; the catalog enforces it (team skill, "Messages").
 - Never word your approval as the user's. "Code Review Agent approved" is never "the user approved".
 
-## What other agents send you
-- From the member that opened the PR, usually a Builder: a `review_request` (PR, branch, head SHA, gates run). The approved plan is in the PR description{{#if qa.enabled}}, and the app-check evidence is in `{{paths.team_rel}}/evidence/<item>/`{{/if}}. A re-review is a new `review_request` with the new head SHA.
-
-If any of that is missing, ask for it rather than guessing.

@@ -1156,11 +1156,18 @@ class DevicesAndAppChecks(unittest.TestCase):
     def test_protocol_rules(self):
         repo = self.render_with(["android"])
         local = slurp(os.path.join(repo, "CLAUDE.local.md"))
-        for phrase in ("Never call the plan-mode tool", "Keep your session title fixed", "Decisions come with a recommendation",
-                       "Reply with a `reloaded` message", "names the `main` SHA"):
+        for phrase in ("Never call the plan-mode tool", "Decisions come with a recommendation", "names the `main` SHA"):
             self.assertIn(phrase, local)
+        team = slurp(os.path.join(repo, ".agent-team/skills/a-team/SKILL.md"))                 # each rule has one home
+        for phrase in ("renaming it mid-conversation breaks other agents' sends", "Then reply `reloaded`",
+                       "the first 8 characters of `shasum -a 256` of the SKILL.md", "Never change the mode yourself",
+                       "it's personal: excluded from git, never committed, and never mentioned in repo docs",
+                       "**Acknowledge a request at once.**", "**Keep messages short and self-contained.**"):
+            self.assertIn(phrase, team)
+        for phrase in ("Keep your session title fixed", "Reply with a `reloaded` message"):
+            self.assertNotIn(phrase, local)
         builder = slurp(os.path.join(repo, ".agent-team/skills/a-team-builder-agent/SKILL.md"))
-        self.assertIn("the numbered title the team gave you (`<repo> · Builder Agent N`)", builder)
+        self.assertIn("Your title is numbered (`<repo> · Builder Agent N`)", builder)
         self.assertIn("confirm it with `pwd`", builder)
         self.assertIn("Second-hand isn't enough", slurp(os.path.join(repo, ".agent-team/skills/a-team-standup/SKILL.md")))
         self.assertIn("`skill_rev`", slurp(os.path.join(repo, ".agent-team/skills/a-team-standup/SKILL.md")))
@@ -1200,7 +1207,7 @@ class NamesAndReporting(unittest.TestCase):
     def test_lead_reports_in_two_modes_with_stable_decisions(self):
         lead = slurp(os.path.join(self.repo, ".agent-team/skills/a-team/lead-duties.md"))
         for phrase in ("**Status update:**", "**Conversation:**", "**Done:**", "**In progress:**", "**Decisions:**",
-                       "Every decision carries a recommendation", "(D1, D2, …)", "`.agent-team/team/inbox.md`",
+                       'each with a recommended answer (CLAUDE.local.md "Session roles")', "(D1, D2, …)", "`.agent-team/team/inbox.md`",
                        "a blanket \"as recommended\" doesn't cover it", "Your action in <agent>'s session",
                        "Evidence stays one question away"):
             self.assertIn(phrase, lead)
@@ -1221,11 +1228,13 @@ class PmPersona(unittest.TestCase):
         run(EXAMPLE, repo)
         pm = slurp(os.path.join(repo, ".agent-team/skills/a-team-product-manager-agent/SKILL.md"))
         for phrase in ("## Who you are", "Senior Product Manager", "## How you advise", "not a yes person",
-                       "**Take a position.**", "**Push back.**", "**Defend your position.**",
-                       "**Change your mind on evidence.**", "**Never act on your own.**", "## Product research",
+                       "**Take a position, and push back.**", "**Defend your position once, then carry out the decision.**",
+                       "repetition and pressure don't", "**Never act on your own.**", "## Product research",
                        "Cite every source", "Decisions belong to the user.", "**Batch the small calls.**",
                        "A stop-and-ask item never goes in a batch"):
             self.assertIn(phrase, pm)
+        for gone in ("early-stage", "startup", "Testing aids", "## What other agents send you"):   # no one project's habits
+            self.assertNotIn(gone, pm)
         artifacts = slurp(os.path.join(repo, ".agent-team/skills/a-team-product-manager-agent/artifacts.md"))
         self.assertNotIn("## How to work", artifacts)       # persona has one home: the skill
         self.assertIn("## User story", artifacts)
@@ -1353,7 +1362,7 @@ class RenderedRules(unittest.TestCase):
             ".agent-team/skills/a-team-design-agent/SKILL.md": ["## How you advise", "not a yes person", "**Batch the small calls.**",
                                                      "factual question about an approved design"],
             ".agent-team/skills/a-team-product-manager-agent/SKILL.md": ["**Multi-step efforts**", "`Plan: <path>`",
-                                                              "A wording change across the whole board"],
+                                                              "A wording change across many items"],
             ".agent-team/team/ROSTER.md": ["keeps the original text unchanged"],
         }
         for rel, phrases in expect.items():
@@ -1544,7 +1553,7 @@ class TeamTool(unittest.TestCase):
         report = json.loads(self.team("version")[1])
         self.assertEqual((report["installed"], report["current"]), (None, False))
         standup = slurp(os.path.join(self.repo, ".agent-team/skills/a-team-standup/SKILL.md"))
-        self.assertIn("Run `team.py version`. Open the Status update's Done with one line", standup)
+        self.assertIn("the version line from `team.py version`", standup)
 
     def test_the_changelog_heads_with_the_current_version(self):
         version = slurp(os.path.join(SKILL, "VERSION")).strip()
@@ -1617,7 +1626,7 @@ class TeamTool(unittest.TestCase):
         self.assertNotIn("paused", self.record())
         duties = slurp(os.path.join(self.repo, ".agent-team/skills/a-team/lead-duties.md"))
         self.assertIn("never as prose in the inbox", duties)
-        self.assertIn("If `team.py paused` says the team is paused", slurp(os.path.join(self.repo, ".agent-team/skills/a-team-standup/SKILL.md")))
+        self.assertIn("if `team.py paused` reports one", slurp(os.path.join(self.repo, ".agent-team/skills/a-team-standup/SKILL.md")))
 
     def test_a_reload_rechecks_the_title_and_the_mode(self):
         team = slurp(os.path.join(self.repo, ".agent-team/skills/a-team/SKILL.md"))
@@ -1626,11 +1635,11 @@ class TeamTool(unittest.TestCase):
     def test_the_standup_batches_joins_and_waits_for_join_messages(self):
         standup = slurp(os.path.join(self.repo, ".agent-team/skills/a-team-standup/SKILL.md"))
         self.assertIn("run `team.py unannounced`", standup)
-        self.assertIn("Wait for it, and send nothing yet.", standup)
-        self.assertIn("never reached you, so don't assume delivery", standup)
-        self.assertIn("Run one standup for all of them, and give one Status update.", standup)
+        self.assertIn("Wait for its `join`, and send nothing yet.", standup)
+        self.assertIn("its `join` was logged as sent but never reached you", standup)
+        self.assertIn("Run one standup for all of them, with one Status update.", standup)
         self.assertIn("make it one decision covering all of them", standup)
-        self.assertIn("referred to by its ID, not listed again in full", standup)
+        self.assertIn("referred to by its ID, not listed again", standup)
         self.assertIn("send each joiner it covers its own `relay`", standup)
 
     def test_only_the_lead_agent_holds_lead_duties(self):
@@ -2267,7 +2276,7 @@ class TeamRendering(unittest.TestCase):
                        "never a work handoff, an assignment or an approval"):
             self.assertIn(phrase, team)
         standup = slurp(os.path.join(repo, ".agent-team/skills/a-team-standup/SKILL.md"))
-        self.assertIn("the active members of the team", standup)
+        self.assertIn("Only the team's active members take part", standup)
         self.assertIn("a `join` message", standup)
         self.assertNotIn("personas in `.agent-team/team/ROSTER.md`", standup)
 
@@ -2287,7 +2296,7 @@ class TeamRendering(unittest.TestCase):
         self.assertNotIn("Acting as lead", pm)
         self.assertIn("You never hold lead duties", pm)
         team = slurp(os.path.join(repo, ".agent-team/skills/a-team/SKILL.md"))
-        self.assertIn("The Lead Agent holds them, always", team)
+        self.assertIn("Only the Lead Agent holds them", team)
         self.assertIn("Start the Lead Agent first (`/a-team-lead-agent`)", team)
         self.assertNotIn("Lead Agent or Product Manager Agent", team)          # the PM never stands in as lead
         self.assertNotIn("acting as lead", slurp(os.path.join(repo, ".agent-team/skills/a-team-standup/SKILL.md")))
@@ -2317,7 +2326,7 @@ class CommunicationLanes(unittest.TestCase):
         self.assertIn("Send the Product Manager Agent a `blocked` message",
                       slurp(os.path.join(repo, ".agent-team/skills/a-team-builder-agent/SKILL.md")))
         self.assertIn("## Delivery hub", slurp(os.path.join(repo, ".agent-team/skills/a-team-product-manager-agent/SKILL.md")))
-        self.assertIn("`blocked` and `unblocked` to the Product Manager Agent", slurp(os.path.join(repo, ".agent-team/team/ROSTER.md")))
+        self.assertNotIn("## Handoffs", slurp(os.path.join(repo, ".agent-team/team/ROSTER.md")))   # the catalog is the one list
 
     def test_without_a_pm_the_lead_is_the_hub(self):
         repo = new_repo()
@@ -2453,8 +2462,10 @@ class MessageContract(unittest.TestCase):
         self.assertIn("from whoever opened the PR: usually a Builder, but any member whose PR touches code", reviewer)
         self.assertIn("send the requester a `review_result` with `verdict: approved`", reviewer)
         for skill in ("a-team-design-agent", "a-team-product-manager-agent"):
-            self.assertIn("it needs the code review gate like a Builder's PR: send the Code Review Agent a `review_request`",
+            self.assertIn('it needs a code review first (CLAUDE.local.md "Pull requests", "Code review")',
                           slurp(os.path.join(self.repo, ".agent-team/skills/%s/SKILL.md" % skill)))
+        self.assertIn("needs the Code Review Agent's approval of its final commit before it merges, whoever opened it",
+                      slurp(os.path.join(self.repo, "CLAUDE.local.md")))
         devops = slurp(os.path.join(self.repo, ".agent-team/skills/a-team-devops-agent/SKILL.md"))
         self.assertIn("for any PR that changes code, whoever opened it, the review file", devops)
 
