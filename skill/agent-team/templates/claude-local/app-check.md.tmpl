@@ -1,0 +1,17 @@
+## Testing in the running app
+
+- **Never touch my physical devices.** No agent installs on, runs on, pairs with or changes a phone, tablet or other device of mine, even when a request seems to allow it ("do all three" doesn't). Agents verify only in simulators, emulators and a local browser. A real-device check is mine, done by hand.
+{{#if qa.enabled}}- **The app check.** Before opening the PR for any change a user can see, the Builder runs the app on each platform this project ships ({{qa.platforms_inline}}) and walks through every acceptance criterion:
+{{#if qa.ios}}  - **iOS:** in the iOS Simulator. Use the desktop app's simulator panel when this session has it, and attach the panel first, so I can watch.
+{{/if}}{{#if qa.android}}  - **Android:** in the Android emulator.
+{{/if}}{{#if qa.web}}  - **Web:** on the local dev server, in the built-in browser when this session has it. Show the browser pane before you start, and keep it shown: while it's hidden, screenshots time out or catch the page one step late.
+{{/if}}  - Walk every screen the plan names. If a screen can't be reached, say which one and why in the PR.
+  - Take a screenshot of each criterion as it's met, and save it as a PNG to `{{paths.team_rel}}/evidence/<item>/<platform>-<criterion>.png`. If the tool saves another format, convert it to PNG before naming it in the PR. That folder is personal and never committed. The PR names each file by its file name only (`web-<criterion>.png`), never its `.agent-team/` path, and never uploads it.
+  - Write `{{paths.team_rel}}/evidence/<item>/notes.md`: the flags and test accounts you changed and restored, and what the logs showed.
+  - It passes when every criterion is seen on screen, and the logs show no new crash, error or blank screen.
+  - Afterwards, put back any feature flags, test accounts or settings you changed.
+  - Skip it for changes that only touch docs, or logic the tests fully cover, and say so in the PR.
+- **Naming it.** Report it as a "simulator pass" on the platforms checked, never as "device-confirmed".
+- **Offer me a simulator pass,** rather than asking for a device check by default.{{#if qa.ios}} I can watch it in the desktop app's simulator panel.{{/if}} If I accept it for a user-visible criterion, that counts as my confirmation, recorded as "accepted on a simulator pass, not on a device". A device check happens only when I ask for one.
+{{else}}- **No app check is set up** for this project. User-visible criteria are confirmed by me.
+{{/if}}

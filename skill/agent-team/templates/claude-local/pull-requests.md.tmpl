@@ -1,0 +1,18 @@
+## Pull requests
+
+- **Remote and branch.** `{{git.remote}}` is the working remote, and `{{git.default_branch}}` is its default branch. Changes reach `{{git.default_branch}}` only through pull requests.
+- **Never:** push to {{git.never_push_inline}}, or merge locally.
+- **Opening a PR is standing permission.**
+  - Build on a feature branch ({{git.prefix_inline}}).
+  - Once the gates are green, push it and open the PR with `gh pr create --base {{git.default_branch}}`.
+  - A force-push to a feature branch still waits for my go-ahead.
+- **Who merges.** {{#if agents.devops}}Only the DevOps Agent merges, with `gh pr merge {{git.merge_flag}}`. When a PR is ready, send it a `merge_request` message.{{else}}I merge. Tell me when a PR is ready, with its URL and anything the merge must wait for.{{/if}}
+- **Commits and PR descriptions.**
+  - Commits follow Conventional Commits (`feat(scope): summary`), with one concern per commit.
+  - Commit messages and PR descriptions must make sense without reading the diff, and carry no AI attribution line.
+  - A PR for a board item names it as `Item: ITEM-<n>`. Never write `#<n>` for an item, because GitHub links that to a PR or issue with the same number.
+- **Personal references stay personal.** Anything committed, published or pulled into the repo (code, docs, commit messages, PR descriptions, design-system notes) never cites a decision ID from the lead's inbox (D-numbers) or a `.agent-team/` path. Quote the decision in words instead: "the user chose to keep the old flow", not "per D7".
+- **Rule files.** {{#if rules.claude_md}}CLAUDE.md and other committed rule files{{else}}Committed rule files (such as a future CLAUDE.md){{/if}} change only through a PR, opened only when I explicitly ask for it. My approving its merge is my approval of the change.
+- **`gh` account.** Before any `gh` command, check `gh auth status`. The active account must be `{{git.gh_account}}`; if it isn't, run `gh auth switch --user {{git.gh_account}}` and tell me. Never print or copy a token.
+- **Gates.** Run them in the worktree being changed, never in the main checkout. Every gate runs locally; CI is a bonus, not the only check:
+{{gates.list}}

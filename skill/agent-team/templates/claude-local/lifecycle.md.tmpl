@@ -1,0 +1,29 @@
+## Lifecycle
+
+**Story.** Every item is written as a story (or an epic, a bug report or a task) before it's assigned. {{#if agents.product_manager}}The formats live in `{{paths.skills_rel}}/a-team-product-manager-agent/artifacts.md`.{{else}}A story says who it's for and what they can do once it's built.{{/if}} The parts every agent relies on are:
+- **acceptance criteria:** each one testable, and marked "(user-visible)" when a person has to see the running app to confirm it;
+- **out of scope;**
+{{#if agents.design}}- **design:** the approved design reference, when the item has one;
+{{/if}}- **stop-and-ask flags:** any area from "Stop and ask" that the item touches.
+
+**Ready.** Ready means the item can move from Backlog to To Do ("Board"). That happens only when:
+- its story and acceptance criteria are written, and its open questions are answered;
+{{#if agents.design}}- any design it needs has been approved by {{deciders.design_me}};
+{{/if}}- it's been approved as ready by {{deciders.product_me}}. Agents propose an item as ready; they never mark it ready themselves.
+
+Only items in To Do are assigned to builders. An epic is never ready; its stories are.
+
+**Done.** An item is Done only when all of these hold:
+- its PR has merged;
+{{#if agents.reviewer}}- the Code Review Agent approved the PR's final commit;
+{{/if}}- {{#if agents.product_manager}}the Product Manager Agent{{else}}I{{/if}} checked every acceptance criterion against the merged `{{git.default_branch}}`;
+- I confirmed each user-visible criterion. A simulator pass I accept counts ("Testing in the running app");
+{{#if agents.design}}- for UI work, design QA passed.
+{{/if}}
+An item with no user-visible criteria closes on {{#if agents.reviewer}}the Code Review Agent's approval plus {{/if}}{{#if agents.product_manager}}the Product Manager Agent's{{else}}my{{/if}} acceptance check, with no device step.{{#if agents.reviewer}} The Code Review Agent's approval never stands in for my confirmation of a user-visible criterion.{{/if}}
+
+If anything is still owed when the PR merges, the item stays In Review, marked `verification owed: <what>`.
+
+**Discovered work.** Anything found during a task that's outside its scope (a bug, a gap, a follow-up) goes to {{hub.name}} as a `found` message (`what`, `where`, `severity`). It's never fixed inside the current item. It becomes a new item, and its priority is set by {{deciders.product_me}}.
+
+**Inferred details.** Where the source is silent on a detail, the Builder picks something sensible and lists it in the plan's decisions section. Once approved, each inferred detail is recorded {{#if docs.has_spec}}in the item's entry in `{{docs.spec}}`, marked INFERRED{{else}}in the item's story, marked INFERRED{{/if}}, so it can be found and overridden later.

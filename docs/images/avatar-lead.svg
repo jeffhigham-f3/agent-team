@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="The lead avatar">
+<clipPath id="c-lead"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-lead)"><rect width="64" height="64" fill="#dbeafe"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#1d4ed8"/><circle cx="32" cy="56" r="2.4" fill="#38bdf8"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<path d="M32 17V9" stroke="#1f1a2b" stroke-width="1.6"/><circle cx="32" cy="8" r="2.6" fill="#38bdf8"/><rect x="14" y="27" width="4" height="8" rx="1.5" fill="#1d4ed8"/><rect x="46" y="27" width="4" height="8" rx="1.5" fill="#1d4ed8"/><rect x="16" y="17" width="32" height="26" rx="6" fill="#e8edf7"/>
+<rect x="20" y="22" width="24" height="15" rx="4" fill="#1f1a2b"/><circle cx="27.0" cy="28.5" r="2.2" fill="#38bdf8"/><circle cx="37.0" cy="28.5" r="2.2" fill="#38bdf8"/><path d="M28.5 33.8h7" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><path d="M45 46h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-7l-3 3v-3h-2a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

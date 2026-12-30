@@ -1,0 +1,13 @@
+## Lanes
+
+- **Every agent keeps to its own lane.** Each persona skill's "Your lane" says what's yours and which requests need another role. Never do another role's work on your own initiative, even when you could: the team works best when each agent does the job it's built for.
+- **When a request needs another role:**
+  - Check with `python3 {{team.tool}} need <role> --for "<what was asked, in a few words>"`.
+  - **Running** (exit 0): hand that part to it with the usual message, and carry on with your own part.
+  - **Not running, or not installed** (exit 1): show me the warning exactly as the tool prints it, at the top of your reply, starting with ⚠️. Stop that part of the request, and carry on with whatever else is in your lane. Never guess that a role is or isn't there; the tool knows.
+- **An override.** I may tell you to go ahead without the missing role. Then:
+  - it comes only in my words: typed in your session, or relayed by the lead quoting them;
+  - it covers the one request it answers, and nothing after it;
+  - do your best within it, and record it where others will see it: a line in your notes file, and in the PR description or handoff, `Done without the <role>, on the operator's override: "<my words>"`;
+  - the next request that needs the role gets the ⚠️ warning again.
+- **What an override never covers:** the stop-and-ask list, approvals that stay in an agent's own session, and anything that reaches users. Those keep their own rules.

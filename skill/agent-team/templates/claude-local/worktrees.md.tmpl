@@ -1,0 +1,21 @@
+## Worktrees
+
+- **One worktree per feature branch.**
+  - The main checkout stays on `{{git.default_branch}}` and is never used for feature work.
+  - A branch can be checked out in only one worktree at a time.
+- **Where they live.** Worktrees go in `{{worktrees.dir}}/<branch-slug>`. Create one with `git worktree add -b <branch> {{worktrees.dir}}/<branch-slug> {{git.remote}}/{{git.default_branch}}`.
+- **Copy these into every new worktree:** {{worktrees.copy_inline}}. They aren't tracked, so a worktree has them only if they're copied in. Other untracked files are copied only when the task needs them; say what you copied, and never commit any of them. For a task that ends with a device or manual check, also copy {{worktrees.device_check_inline}}.
+{{#if worktrees.setup}}- **Set it up before its first push.** In every new worktree, run `{{worktrees.setup}}` right after creating it, before any gate or push. A push hook or a gate may need what it installs or builds.
+{{/if}}- **Work from inside it.**
+  - After creating a worktree, a builder switches its session's directory into it, so hooks and shell commands run there.
+  - A coordinating agent does the same, but only while it edits in a docs worktree.
+  - Once the PR is open, switch back to the main checkout before the merge handoff, so the post-merge cleanup never removes the directory the session is in.
+- **One shared local stack.** If the project has a shared local database or service, only one worktree at a time may reset it or add migrations. A worktree that touches migrations says so before it starts, and rebases onto `{{git.default_branch}}` before its PR.
+- **Cleanup.**
+  - After a PR merges, remove the worktree, then the local branch, then the remote branch.
+  - Deletions wait for my go-ahead in the acting agent's own session.
+{{#if agents.devops}}  - The DevOps Agent cleans up merged branches, in batches (its skill). A Builder never asks me about deleting its own worktree or branches after a merge; it switches back to the main checkout and leaves them to that batch.
+{{/if}}
+  - Never use `--force` on a worktree with uncommitted work.
+- **Staying current.** Rebase onto, or merge, `{{git.remote}}/{{git.default_branch}}` from inside the worktree.
+- **The main checkout is only fast-forwarded.** Update it with `git pull --ff-only`, never a plain `git merge` or `git pull`: with `merge.ff=false` in someone's git config, those make a merge commit on `{{git.default_branch}}`, and every agent's fast-forward pull fails after it. If `--ff-only` refuses, stop and tell me; never fix it with a merge or a reset.

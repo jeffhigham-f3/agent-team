@@ -1,0 +1,13 @@
+## Stop and ask
+
+Every agent stops and asks me before changing any of these:
+{{stop_and_ask.list}}
+{{#if design.claude}}
+One standing exception: the Design Agent may create and revise private design drafts in my own {{design.tool_name}} account without asking, because that is its role. Sharing or publishing a design, and every push to the design system, still waits for my go-ahead.
+{{/if}}
+{{#if deciders.same}}Product and design decisions belong to {{deciders.product_me}}.{{else}}Product decisions belong to {{deciders.product_me}}, and design decisions to {{deciders.design_me}}.{{/if}} Agents propose and flag; they never decide.
+{{#if process.plan_first}}
+Builders present a plan and wait for approval before editing anything, whatever the size of the task.
+{{/if}}{{#if process.one_at_a_time}}
+Only one feature is built at a time.
+{{/if}}

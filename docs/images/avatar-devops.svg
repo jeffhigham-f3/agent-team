@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="The devops avatar">
+<clipPath id="c-devops"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-devops)"><rect width="64" height="64" fill="#e0dbe7"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#1e3a8a"/><circle cx="32" cy="56" r="2.4" fill="#60a5fa"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<path d="M32 16V9" stroke="#1f1a2b" stroke-width="1.6"/><circle cx="32" cy="8" r="2.6" fill="#60a5fa"/><rect x="14" y="26" width="4" height="8" rx="1.5" fill="#1e3a8a"/><rect x="46" y="26" width="4" height="8" rx="1.5" fill="#1e3a8a"/><path d="M24 16h16l8 13-8 14H24l-8-14z" fill="#e6e9ef"/>
+<rect x="22" y="23" width="20" height="13" rx="3" fill="#1f1a2b"/><rect x="25" y="26.7" width="14" height="3.6" rx="1.8" fill="#60a5fa"/><path d="M28.5 32.8h7" stroke="#60a5fa" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><g fill="none" stroke="#1d4ed8" stroke-width="1.6"><circle cx="47.5" cy="46.5" r="1.8"/><circle cx="47.5" cy="56" r="1.8"/><circle cx="55" cy="49.5" r="1.8"/><path d="M47.5 48.3v5.9M55 51.3c0 3-3 3.5-5.8 4"/></g>
+</svg>

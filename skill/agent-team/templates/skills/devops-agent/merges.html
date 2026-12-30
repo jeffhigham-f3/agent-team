@@ -1,0 +1,74 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+/*FONTS*/
+<style>
+/*THEME*/
+/* The DevOps Agent's merge flow: totals, five stage columns, then each PR's events. */
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.col { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 12px; display: grid; gap: 8px; align-content: start; min-height: 120px; }
+.col h3 { margin: 0 0 2px; display: flex; justify-content: space-between; font: 600 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.col.blocked h3 { color: var(--risk); } .col.held h3 { color: var(--wait); } .col.merged h3, .col.done h3 { color: var(--done); }
+.card { border: 1px solid var(--rule); border-radius: 10px; padding: 10px; display: grid; gap: 3px; background: var(--paper); }
+.card b { font: 600 13px var(--f-mono); overflow-wrap: anywhere; }
+.card span { font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+.card.blocked { border-left: 3px solid var(--risk); } .card.held { border-left: 3px solid var(--wait); }
+.col .none { font-size: 13px; color: var(--ink-3); }
+.prs { display: grid; gap: 12px; }
+.pr { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 20px; display: grid; gap: 10px; }
+.pr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.pr-head h3 { margin: 0; font: 600 15px var(--f-mono); overflow-wrap: anywhere; }
+.pr-head .tag { margin-left: auto; }
+.tag.waiting { background: var(--accent-soft); color: var(--accent); }
+.tag.held { background: var(--wait-soft); color: var(--wait); }
+.tag.blocked { background: var(--risk-soft); color: var(--risk); }
+.tag.merged { background: var(--done-soft); color: var(--done); }
+.tag.done { background: var(--closed-soft); color: var(--closed); }
+.events { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
+.events li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; }
+.events time { font: 12px var(--f-mono); color: var(--ink-3); padding-top: 2px; }
+.events li.blocked span, .events li.ci span { color: var(--risk); }
+.events li.merged span { color: var(--done); }
+@media (max-width: 860px) { .flow { grid-template-columns: minmax(0, 1fr); } .col { min-height: 0; } }
+@media (max-width: 480px) { .events li { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">DevOps Agent</div>
+    <h1>Merge flow</h1>
+    <p id="gen"></p>
+  </header>
+  <section class="summary" id="summary" aria-label="Totals"></section>
+  <section><h2>Stages</h2><div class="flow" id="flow"></div></section>
+  <section><h2>Pull requests</h2><div class="prs" id="prs"></div></section>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const label = {waiting: "waiting", held: "held", blocked: "blocked", merged: "cleanup pending", done: "merged and cleaned"};
+const short = url => String(url || "").replace(/^https?:\/\/[^/]+\//, "");
+const link = url => /^https?:/.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(short(url))}</a>` : esc(url);
+const prs = DATA.prs;
+const count = s => prs.filter(p => p.stage === s).length;
+
+document.getElementById("gen").textContent = "From the team's messages, as of " + DATA.generated + ". Only the DevOps Agent merges; GitHub itself isn't asked.";
+document.getElementById("summary").innerHTML = [
+  ["", count("waiting"), "waiting to merge"],
+  ["wait", count("held"), "held"],
+  ["risk", count("blocked"), "blocked"],
+  ["done", count("merged") + count("done"), "merged"],
+  ["wait", count("merged"), "cleanup pending"],
+].map(([c, n, l]) => `<div class="stat ${c}"><b>${n}</b><span>${l}</span></div>`).join("");
+
+document.getElementById("flow").innerHTML = DATA.stages.map(s => `<div class="col ${s}"><h3><span>${label[s]}</span><span>${count(s)}</span></h3>
+  ${prs.filter(p => p.stage === s).map(p => `<div class="card ${s}"><b>${esc(p.branch || short(p.pr))}</b><span>${link(p.pr)}${p.item ? " · " + esc(p.item) : ""}</span>
+    ${p.blocked ? `<span>${esc(p.blocked.blocker)}: ${esc(p.blocked.needed)}</span>` : ""}${p.held && p.hold_until ? `<span>until ${esc(p.hold_until)}</span>` : ""}
+    ${p.merged ? `<span>${esc(p.merged.sha)}</span>` : ""}</div>`).join("") || `<div class="none">None</div>`}</div>`).join("");
+
+const order = {blocked: 0, held: 1, waiting: 2, merged: 3, done: 4};
+document.getElementById("prs").innerHTML = prs.length ? prs.slice().sort((a, b) => order[a.stage] - order[b.stage] || (b.requested || "").localeCompare(a.requested || "")).map(p => `
+  <article class="pr"><div class="pr-head"><h3>${esc(p.branch || short(p.pr))}</h3>${link(p.pr)}<span class="tag ${p.stage}">${label[p.stage]}</span></div>
+    <ul class="events">${p.events.map(e => `<li class="${e.kind}"><time>${esc((e.at || "").replace("T", " ").slice(0, 16))}</time><span>${esc(e.text)}</span></li>`).join("")}</ul></article>`).join("")
+  : `<div class="empty">No merge requests yet.</div>`;
+</script>

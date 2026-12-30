@@ -1,0 +1,135 @@
+{
+  "project": {
+    "name": "Example App"
+  },
+  "team": {
+    "alias": "Example App Team"
+  },
+  "agents": {
+    "lead": true,
+    "product_manager": true,
+    "design": true,
+    "devops": true,
+    "builder": true,
+    "reviewer": true
+  },
+  "deciders": {
+    "product": "the user",
+    "design": "the designer"
+  },
+  "git": {
+    "remote": "origin",
+    "default_branch": "main",
+    "gh_account": "alex-example",
+    "branch_prefixes": [
+      "feat/",
+      "fix/",
+      "docs/",
+      "chore/",
+      "refactor/"
+    ],
+    "merge_style": "squash",
+    "never_push": [
+      "main"
+    ],
+    "ci": "runs"
+  },
+  "worktrees": {
+    "dir": "../example-app-worktrees",
+    "copy": [
+      "CLAUDE.local.md",
+      ".claude/settings.local.json",
+      ".envrc"
+    ],
+    "copy_for_device_check": [
+      ".env.local"
+    ],
+    "setup": "npm ci"
+  },
+  "gates": {
+    "lint": "npm run lint",
+    "test": "npm test",
+    "format": "npm run format:check",
+    "extra": null
+  },
+  "board": {
+    "kind": "local",
+    "jira": {
+      "project": null,
+      "statuses": null,
+      "env_file": null,
+      "backlog": null,
+      "board_id": null
+    }
+  },
+  "release": {
+    "enabled": false,
+    "version_file": "pubspec.yaml",
+    "changelog": "CHANGELOG.md",
+    "tag_prefix": "v",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "build": "fastlane",
+    "fastlane": {
+      "ios_test_lane": "beta",
+      "android_test_lane": "internal"
+    },
+    "ota": "shorebird",
+    "sdk_files": [
+      ".tool-versions"
+    ],
+    "env_files": [
+      "fastlane/.env"
+    ]
+  },
+  "docs": {
+    "board": "docs/product/BOARD.md",
+    "spec": "docs/SPEC.md",
+    "decisions": "docs/DECISIONS.md",
+    "stories": "none",
+    "personas": "docs/product/PERSONAS.md",
+    "items_dir": "docs/product/items/",
+    "edit_rules": null
+  },
+  "design": {
+    "tool": "claude-design",
+    "claude": {
+      "design_system": "https://claude.ai/artifact/EXAMPLE-DESIGN-SYSTEM"
+    },
+    "mirror_dir": "none",
+    "tokens_source": "none",
+    "system_source": "claude-design",
+    "system_copy_dir": "design-system/",
+    "pull_quiet_minutes": 10,
+    "registry": "none"
+  },
+  "process": {
+    "plan_first": true,
+    "one_at_a_time": true,
+    "start_paused": true
+  },
+  "review": {
+    "level": "medium"
+  },
+  "qa": {
+    "platforms": [
+      "ios",
+      "android"
+    ]
+  },
+  "stop_and_ask": {
+    "extra": [
+      "payment flows"
+    ]
+  },
+  "never_relay": {
+    "extra": []
+  },
+  "watch": {
+    "agent_minutes": 15,
+    "user_minutes": 30,
+    "sweep_minutes": 20
+  }
+}

@@ -1,0 +1,82 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+/*FONTS*/
+<style>
+/*THEME*/
+/* The Code Review Agent's ledger: totals, then one card per PR with its rounds and open findings. */
+.prs { display: grid; gap: 14px; }
+.pr { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+.pr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; padding: 16px 20px; border-bottom: 1px solid var(--rule); }
+.pr-head h3 { margin: 0; font: 600 17px var(--f-mono); overflow-wrap: anywhere; }
+.pr-head a { font-size: 14px; }
+.pr-head .tag { margin-left: auto; }
+.tag.approved { background: var(--done-soft); color: var(--done); }
+.tag.changes { background: var(--wait-soft); color: var(--wait); }
+.tag.escalated { background: var(--risk-soft); color: var(--risk); }
+.tag.pending { background: var(--closed-soft); color: var(--closed); }
+.tag.blocking { background: var(--risk-soft); color: var(--risk); }
+.tag.suggestion { background: var(--accent-soft); color: var(--accent); }
+.rounds { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; }
+.chip { display: grid; gap: 2px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--rule); font-size: 13px; min-width: 120px; }
+.chip b { font: 600 13px var(--f-mono); }
+.chip span { color: var(--ink-3); font: 12px var(--f-mono); }
+.chip.approved { border-color: var(--done); } .chip.changes { border-color: var(--wait); } .chip.escalated { border-color: var(--risk); }
+.findings { padding: 0 20px 16px; }
+.findings h4 { margin: 4px 0 8px; font: 600 14px var(--f-body); color: var(--ink-2); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font: 600 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding: 6px 8px; border-bottom: 1px solid var(--rule); }
+td { padding: 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td code { font: 12.5px var(--f-mono); overflow-wrap: anywhere; }
+details { border-top: 1px solid var(--rule); }
+summary { cursor: pointer; padding: 12px 20px; font-size: 14px; color: var(--ink-2); }
+.round { padding: 0 20px 16px; display: grid; gap: 10px; font-size: 14px; }
+.round p { margin: 0; color: var(--ink-2); }
+.ok { color: var(--done); } .bad { color: var(--risk); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Code Review Agent</div>
+    <h1>Reviews</h1>
+    <p id="gen"></p>
+  </header>
+  <section class="summary" id="summary" aria-label="Totals"></section>
+  <section><h2>Pull requests</h2><div class="prs" id="prs"></div></section>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const code = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const label = {approved: "approved", changes: "changes needed", escalated: "escalated", pending: "in review"};
+const reviews = DATA.reviews.map(r => ({...r, last: r.rounds[r.rounds.length - 1] || {kind: "pending", findings: []}}));
+const openFindings = r => (r.last.findings || []).filter(f => !/fixed|dropped|overruled/i.test(f.status));
+const blocking = r => openFindings(r).filter(f => /block/i.test(f.kind));
+const rounds = reviews.reduce((n, r) => n + r.rounds.length, 0);
+
+document.getElementById("gen").textContent = "From the review files, as of " + DATA.generated + ". Each verdict covers one commit.";
+document.getElementById("summary").innerHTML = [
+  ["", reviews.length, "PRs reviewed"],
+  ["done", reviews.filter(r => r.last.kind === "approved").length, "approved"],
+  ["wait", reviews.filter(r => r.last.kind === "changes" || r.last.kind === "pending").length, "waiting on changes or in review"],
+  ["risk", reviews.reduce((n, r) => n + blocking(r).length, 0), "blocking findings open"],
+  ["", reviews.length ? (rounds / reviews.length).toFixed(1) : "0", "rounds per PR"],
+].map(([c, n, l]) => `<div class="stat ${c}"><b>${n}</b><span>${l}</span></div>`).join("");
+
+const order = {escalated: 0, changes: 1, pending: 2, approved: 3};
+document.getElementById("prs").innerHTML = reviews.length ? reviews.sort((a, b) => order[a.last.kind] - order[b.last.kind]).map(r => `
+  <article class="pr">
+    <div class="pr-head"><h3>${esc(r.branch)}</h3>${r.pr && /^https?:/.test(r.pr) ? `<a href="${esc(r.pr)}" target="_blank" rel="noopener">${esc(r.pr.replace(/^https?:\/\/[^/]+\//, ""))}</a>` : ""}
+      <span class="tag ${r.last.kind}">${label[r.last.kind]}</span></div>
+    <div class="rounds">${r.rounds.map(x => `<div class="chip ${x.kind}"><b>Round ${x.n} · ${esc(x.sha || "-")}</b><span>${esc(x.at)}</span><span>${esc(x.verdict || "no verdict yet")}</span></div>`).join("")}</div>
+    ${openFindings(r).length ? `<div class="findings"><h4>Open findings</h4><div class="scroll"><table><thead><tr><th>Where</th><th>Issue</th><th>Needed</th><th>Kind</th></tr></thead><tbody>
+      ${openFindings(r).map(f => `<tr><td><code>${esc(f.where)}</code></td><td>${code(f.issue)}</td><td>${code(f.needed)}</td><td><span class="tag ${/block/i.test(f.kind) ? "blocking" : "suggestion"}">${esc(f.kind || "-")}</span></td></tr>`).join("")}
+      </tbody></table></div></div>` : ""}
+    ${r.rounds.slice().reverse().map(x => `<details><summary>Round ${x.n}: ${esc(x.verdict || "no verdict yet")}</summary><div class="round">
+      ${x.plan ? `<p>Plan: ${code(x.plan)}</p>` : ""}${x.code_review ? `<p>Code review: ${code(x.code_review)}</p>` : ""}
+      ${x.gates.length ? `<div class="scroll"><table><thead><tr><th>Gate</th><th>Command</th><th>Result</th></tr></thead><tbody>${x.gates.map(g => `<tr><td>${esc(g.gate)}</td><td>${code(g.command)}</td><td class="${/pass|ok/i.test(g.result) ? "ok" : /fail/i.test(g.result) ? "bad" : ""}">${esc(g.result)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${x.findings.length ? `<div class="scroll"><table><thead><tr><th>#</th><th>Where</th><th>Issue</th><th>Kind</th><th>Status</th></tr></thead><tbody>${x.findings.map(f => `<tr><td>${esc(f.n)}</td><td><code>${esc(f.where)}</code></td><td>${code(f.issue)}</td><td>${esc(f.kind)}</td><td>${esc(f.status)}</td></tr>`).join("")}</tbody></table></div>` : "<p>No findings.</p>"}
+    </div></details>`).join("")}
+  </article>`).join("") : `<div class="empty">No reviews yet.</div>`;
+</script>

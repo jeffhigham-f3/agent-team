@@ -1,0 +1,108 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+/*FONTS*/
+<style>
+/*THEME*/
+/* The Builders' page: totals, then one card per plan with its progress, criteria and evidence, review rounds and events. */
+.plans { display: grid; gap: 14px; }
+.plan { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+.plan-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 14px 20px; border-bottom: 1px solid var(--rule); }
+.plan-head h3 { margin: 0; font: 600 16px var(--f-display); }
+.plan-head code { font: 12px var(--f-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.plan-head .tag { margin-left: auto; }
+.track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-bottom: 1px solid var(--rule); }
+.track span { padding: 8px 12px; font: 600 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); border-right: 1px solid var(--rule); }
+.track span:last-child { border-right: 0; }
+.track span.on { color: var(--done); background: var(--done-soft); }
+.track span.now { color: var(--accent); background: var(--accent-soft); }
+.track span.bad { color: var(--risk); background: var(--risk-soft); }
+.body { padding: 14px 20px; display: grid; gap: 14px; }
+.body h4 { margin: 0 0 6px; font: 600 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.crit { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.crit th { text-align: left; font: 600 11px var(--f-mono); color: var(--ink-3); padding: 4px 8px 6px 0; border-bottom: 1px solid var(--rule); }
+.crit td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; color: var(--ink-2); overflow-wrap: anywhere; }
+.crit td:first-child { font: 12px var(--f-mono); color: var(--ink-3); width: 28px; }
+.ev { display: inline-block; font: 11.5px var(--f-mono); padding: 1px 7px; border-radius: 6px; margin: 0 4px 4px 0; background: var(--paper); border: 1px solid var(--rule); }
+.ev.ok { background: var(--done-soft); color: var(--done); border-color: transparent; }
+.ev.missing { background: var(--wait-soft); color: var(--wait); border-color: transparent; }
+.rounds, .events { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13.5px; }
+.rounds li, .events li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; color: var(--ink-2); }
+.rounds time, .events time { font: 12px var(--f-mono); color: var(--ink-3); padding-top: 2px; }
+.rounds li.approved span { color: var(--done); } .rounds li.changes span, .events li.bad span { color: var(--risk); }
+.events li.good span { color: var(--done); }
+details { font-size: 13.5px; color: var(--ink-2); }
+details summary { cursor: pointer; font: 600 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+details ul { margin: 6px 0 0; padding-left: 16px; }
+.tag.planning { background: var(--closed-soft); color: var(--closed); }
+.tag.building, .tag.pr_open, .tag.merging { background: var(--accent-soft); color: var(--accent); }
+.tag.reviewed, .tag.merged, .tag.done { background: var(--done-soft); color: var(--done); }
+.tag.changes { background: var(--wait-soft); color: var(--wait); }
+.tag.blocked { background: var(--risk-soft); color: var(--risk); }
+.note { font-size: 13px; color: var(--ink-3); margin: 0; }
+@media (max-width: 760px) {
+  .track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .track span:nth-child(3) { border-right: 0; } .track span:nth-child(-n+3) { border-bottom: 1px solid var(--rule); }
+  .crit thead { display: none; } .crit tr { display: grid; grid-template-columns: 28px minmax(0, 1fr); border-bottom: 1px solid var(--rule); padding: 6px 0; }
+  .crit td { border: 0; padding: 2px 0; } .crit td:not(:first-child) { grid-column: 2; }
+  .rounds li, .events li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Builder Agents</div>
+    <h1>Builds</h1>
+    <p id="gen"></p>
+  </header>
+  <section class="summary" id="summary" aria-label="Totals"></section>
+  <section><h2>Plans</h2><div class="plans" id="plans"></div></section>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const short = u => String(u || "").replace(/^https?:\/\/[^/]+\//, "");
+const link = u => /^https?:/.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(short(u))}</a>` : esc(u);
+const when = s => esc(String(s || "").replace("T", " ").slice(0, 16));
+const label = {planning: "planning", building: "building", pr_open: "PR open", changes: "changes needed", reviewed: "review approved",
+               merging: "merge asked", blocked: "blocked", merged: "merged", done: "merged and cleaned"};
+const plans = DATA.plans, n = (...s) => plans.filter(p => s.includes(p.stage)).length;
+
+document.getElementById("gen").textContent = "From the plans, the evidence folders, the review files and the team's messages, as of " + DATA.generated + ". Screenshots stay on this machine; only their names show here.";
+document.getElementById("summary").innerHTML = [
+  ["", n("planning"), "waiting for plan approval"],
+  ["", n("building"), "building"],
+  ["", n("pr_open", "changes", "reviewed"), "in review"],
+  ["risk", n("blocked"), "blocked"],
+  ["done", n("merging", "merged", "done"), "merge asked or merged"],
+].map(([c, v, l]) => `<div class="stat ${c}"><b>${v}</b><span>${l}</span></div>`).join("");
+
+// Six steps; how far a plan has got, and whether the current step is in trouble.
+const steps = ["Plan", "Approved", "PR open", "Reviewed", "Merged", "Cleaned up"];
+const reach = {planning: 0, building: 1, pr_open: 2, changes: 2, reviewed: 3, merging: 3, blocked: 3, merged: 4, done: 5};
+const track = p => steps.map((s, i) => {
+  const r = reach[p.stage];
+  const cls = i < r || (i === r && ["done"].includes(p.stage)) ? "on" : i === r ? (["changes", "blocked"].includes(p.stage) ? "bad" : "now") : "";
+  return `<span class="${cls}">${s}</span>`;
+}).join("");
+
+const evChip = e => e.file ? `<span class="ev ${e.present ? "ok" : "missing"}" title="${e.present ? "saved" : "not saved yet"}">${esc(e.name)}</span>` : `<span class="ev">${esc(e.name)}</span>`;
+const list = (title, xs) => xs.length ? `<details><summary>${title} (${xs.length})</summary><ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : "";
+const tone = k => /review_approved|merged|cleanup|state_merged/.test(k) ? "good" : /blocked|ci_failed|review_changes/.test(k) ? "bad" : "";
+
+const order = {blocked: 0, changes: 1, planning: 2, building: 3, pr_open: 4, reviewed: 5, merging: 6, merged: 7, done: 8};
+document.getElementById("plans").innerHTML = plans.length ? plans.slice().sort((a, b) => order[a.stage] - order[b.stage]).map(p => `
+  <article class="plan">
+    <div class="plan-head"><h3>${esc(p.title)}</h3>${p.branch ? `<code>${esc(p.branch)}</code>` : ""}${p.pr ? link(p.pr) : ""}
+      <span class="tag ${p.stage}">${label[p.stage]}</span></div>
+    <div class="track">${track(p)}</div>
+    <div class="body">
+      <div><h4>Criteria and evidence</h4>${p.criteria.length ? `<table class="crit"><thead><tr><th>#</th><th>Criterion</th><th>Checked by</th><th>Evidence</th></tr></thead><tbody>
+        ${p.criteria.map(c => `<tr><td>${esc(c.n)}</td><td>${esc(c.criterion)}</td><td>${esc(c.checked || c.met)}</td><td>${c.evidence.map(evChip).join("") || "–"}</td></tr>`).join("")}</tbody></table>`
+        : `<p class="note">No criteria written yet.</p>`}</div>
+      ${p.rounds && p.rounds.length ? `<div><h4>Review rounds</h4><ul class="rounds">${p.rounds.map(r => `<li class="${r.kind}"><time>${esc(r.at)}</time>
+        <span>Round ${r.n} at ${esc(r.sha)}: ${esc(r.verdict || "in progress")}${r.open ? ` · ${r.open} blocking open` : ""}</span></li>`).join("")}</ul></div>` : ""}
+      ${p.events.length ? `<div><h4>Progress</h4><ul class="events">${p.events.map(e => `<li class="${tone(e.kind)}"><time>${when(e.at)}</time><span>${esc(e.text)}</span></li>`).join("")}</ul></div>` : ""}
+      ${list("Screens", p.screens)}${list("Tests", p.tests)}${list("Decisions", p.decisions)}${list("Plan history", p.history)}
+    </div></article>`).join("") : `<div class="empty">No plans yet.</div>`;
+</script>

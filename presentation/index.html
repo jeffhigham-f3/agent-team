@@ -1,0 +1,1976 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent Team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap">
+<style>
+/* Layout: one centered 1040px column; sections stack, each a heading plus one figure. Same look as the interview kit's presentation pages. */
+:root {
+  --bg: #fbf6ed; --card: #ffffff; --line: #ece9f0; --rule: #d2d1d4;
+  --ink: #000000; --ink-2: #413a4d; --ink-3: #544e61;
+  --accent: #1d4ed8; --accent-tint: #dbeafe; --accent-deep: #1e3a8a;
+  --good: #075c28; --good-bg: #e6fdee;
+  --warn: #8a3b05; --warn-bg: #fff1e3;
+  --risk: #a02513; --risk-bg: #fdecea;
+  --muted-fill: #e0dbe7; --on-solid: #ffffff;
+  --shadow: 0 1px 2px rgba(15,10,31,.08);
+  --f-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r-card: 18px; --r-pill: 999px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #05141c; --card: #0a2330; --line: rgba(244,242,246,.12); --rule: rgba(244,242,246,.32);
+  --ink: #f4f2f6; --ink-2: #b7b2c4; --ink-3: #a8a3b5;
+  --accent: #60a5fa; --accent-tint: rgba(96,165,250,.22); --accent-deep: #93c5fd;
+  --good: #4fe89b; --good-bg: #082622; --warn: #ffa152; --warn-bg: #2a1a0c; --risk: #ff8e8e; --risk-bg: #2c1214;
+  --muted-fill: #1b3646; --on-solid: #05141c; --shadow: none; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #05141c; --card: #0a2330; --line: rgba(244,242,246,.12); --rule: rgba(244,242,246,.32);
+  --ink: #f4f2f6; --ink-2: #b7b2c4; --ink-3: #a8a3b5;
+  --accent: #60a5fa; --accent-tint: rgba(96,165,250,.22); --accent-deep: #93c5fd;
+  --good: #4fe89b; --good-bg: #082622; --warn: #ffa152; --warn-bg: #2a1a0c; --risk: #ff8e8e; --risk-bg: #2c1214;
+  --muted-fill: #1b3646; --on-solid: #05141c; --shadow: none; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-inline: 20px; padding-block: 48px 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 88px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(28px, 4vw, 38px); font-weight: 900; letter-spacing: -0.025em; line-height: 1.08; }
+h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.lede { color: var(--ink-2); font-size: 18px; max-width: 62ch; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+.section-head { display: grid; gap: 12px; margin-bottom: 32px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); }
+.scroll-x { overflow-x: auto; }
+code { font-family: var(--f-mono); font-size: .9em; background: var(--accent-tint); color: var(--accent); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+
+/* Hero */
+.hero { display: grid; gap: 28px; padding-top: 8px; }
+.hero h1 { font-size: clamp(44px, 8.5vw, 92px); font-weight: 900; letter-spacing: -0.045em; line-height: .95; }
+.hero h1 .cmd { color: var(--accent); font-family: var(--f-mono); font-weight: 500; letter-spacing: -0.06em; }
+.hero .lede { font-size: clamp(18px, 2.2vw, 21px); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 14px; font-weight: 700; padding: 6px 14px; border-radius: var(--r-pill); border: 1px solid var(--rule); color: var(--ink-2); }
+.chip.on { background: var(--accent-tint); color: var(--accent); border-color: transparent; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.fact { padding: 20px 20px 20px 0; display: grid; gap: 4px; }
+.fact + .fact { padding-left: 20px; border-left: 1px solid var(--rule); }
+.fact b { font-size: clamp(32px, 4.5vw, 48px); font-weight: 900; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.fact span { color: var(--ink-3); font-size: 14px; }
+
+/* Install steps */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+.step { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding-block: 16px; border-top: 1px solid var(--rule); }
+.step .n { font-family: var(--f-mono); font-size: 14px; color: var(--accent); padding-top: 2px; }
+.step h3 { font-size: 16px; }
+.step p { color: var(--ink-2); font-size: 15px; margin-top: 4px; }
+.step .cp { display: inline-block; margin-top: 8px; font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); }
+.step .cp::before { content: "▸ "; color: var(--accent); }
+
+/* Personas */
+.personas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.persona { padding: 22px 24px; display: grid; gap: 10px; align-content: start; }
+.persona .ident { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 16px; align-items: center; }
+.persona .name { display: grid; gap: 2px; min-width: 0; }
+.avatar { width: 80px; height: 80px; display: block; }
+.persona .bio { color: var(--ink); font-size: 15.5px; line-height: 1.5; }
+.persona .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.persona .cmd { font-family: var(--f-mono); font-size: 12.5px; color: var(--accent); overflow-wrap: anywhere; }
+.persona .who { font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.persona p { color: var(--ink-2); font-size: 15px; }
+.persona ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+.persona li::before { content: "✓"; color: var(--good); font-weight: 800; margin-right: 8px; }
+.persona li.no::before { content: "✕"; color: var(--risk); }
+.persona.you { background: var(--accent); border-color: var(--accent); }
+.persona.you h3, .persona.you p, .persona.you .who, .persona.you .cmd { color: var(--on-solid); }
+.persona.you .ident { max-width: 640px; }
+.persona.you .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.persona.you .row div { display: grid; gap: 2px; }
+.persona.you .row b { font-size: 15px; color: var(--on-solid); }
+.persona.you .row span { font-size: 14px; color: var(--on-solid); opacity: .85; }
+
+/* Org */
+.org-card { padding: 28px 16px; }
+.org { position: relative; min-width: 900px; display: grid; gap: 56px; justify-items: center; padding-block: 4px; }
+.org-row { display: flex; justify-content: center; gap: 22px; position: relative; z-index: 1; }
+.org-row.two { gap: 240px; }
+.org-box { width: 160px; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 14px 10px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); text-align: center; }
+.org-box b { font-size: 14px; font-weight: 800; line-height: 1.2; }
+.org-box span { font-size: 12.5px; color: var(--ink-3); }
+.org-box.you { background: var(--accent); border-color: var(--accent); }
+.org-box.you b, .org-box.you span { color: var(--on-solid); }
+.org-av { width: 56px !important; height: 56px !important; }
+.org-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.org-lines path { fill: none; stroke: var(--accent); stroke-width: 2; }
+.org-lines .peer { stroke-width: 3.5; }
+.org-lines text { font-family: var(--f-mono); font-size: 11px; fill: var(--accent); text-anchor: middle; }
+/* Org chart */
+.orgchart { display: block; width: 100%; min-width: 760px; height: auto; }
+.orgchart text { font-family: var(--f-sans); }
+.oc-node rect { fill: var(--card); stroke: var(--rule); stroke-width: 1.2; }
+.oc-node.you rect { fill: var(--accent); stroke: var(--accent); }
+.oc-node.lead rect, .oc-node.pm rect { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 1.5; }
+.oc-t { font-size: 15px; font-weight: 800; fill: var(--ink); }
+.oc-s { font-size: 12px; fill: var(--ink-3); }
+.oc-node.you .oc-t, .oc-node.you .oc-s { fill: var(--on-solid); }
+.oc-main { fill: none; stroke: var(--accent); stroke-width: 2; }
+.oc-primary { fill: none; stroke: var(--accent); stroke-width: 4; }
+.oc-team { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.oc-rare { fill: none; stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+.oc-label { font-size: 12px; fill: var(--ink-3); font-family: var(--f-mono); }
+.oc-rare-t { fill: var(--warn); }
+.oc-log { fill: none; stroke: var(--good); stroke-width: 1.8; }
+.oc-log-t { fill: var(--good); }
+.oc-legend i.log { border-top: 2px solid var(--good); }
+.oc-legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; font-size: 13px; color: var(--ink-2); }
+.oc-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.oc-legend i { display: inline-block; width: 28px; height: 0; border-top: 2px solid var(--accent); }
+.oc-legend i.thick { border-top-width: 4px; }
+.oc-legend i.team { border-top: 2px dashed var(--ink-3); }
+.oc-legend i.rare { border-top: 2px dotted var(--warn); }
+/* Future personas */
+.future { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.fcard { padding: 22px 24px; display: grid; gap: 10px; align-content: start; border-style: dashed; border-color: var(--rule); background: transparent; box-shadow: none; }
+.fcard .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.role-tag { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: var(--r-pill); justify-self: start; }
+.role-tag.req { color: var(--on-solid); background: var(--accent); }
+.role-tag.core { color: var(--accent); background: var(--accent-tint); }
+.role-tag.opt { color: var(--ink-3); background: var(--line); }
+.org-box .role-tag { margin-top: 2px; justify-self: center; }
+.warnline { font-family: var(--f-mono); font-size: 13px; line-height: 1.5; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--ink); border-left: 3px solid var(--warn); overflow-wrap: anywhere; }
+.fcard .tag { font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--warn); background: var(--warn-bg); padding: 2px 8px; border-radius: var(--r-pill); }
+.fcard .ident { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: center; }
+.fcard .ident .name { display: grid; gap: 6px; justify-items: start; }
+.fcard .avatar { width: 72px; height: 72px; display: block; }
+.fcard p { color: var(--ink-2); font-size: 15px; }
+.fcard dl { margin: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 6px 12px; font-size: 14px; }
+.fcard dt { font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding-top: 2px; }
+.fcard dd { margin: 0; color: var(--ink-2); }
+.others { margin-top: 16px; padding: 22px 24px; display: grid; gap: 12px; }
+.others ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; }
+.others li { font-size: 15px; color: var(--ink-2); padding-left: 16px; position: relative; }
+.others li::before { content: "◇"; position: absolute; left: 0; color: var(--accent); font-size: 11px; top: 4px; }
+.others li b { color: var(--ink); }
+@media (max-width: 860px) {
+  .chain, .chain.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chain .cnode:nth-child(n)::before { display: block; }
+  .chain .cnode:nth-child(2n+1)::before { display: none; }
+  .track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage:nth-child(odd)::before { display: none; }
+  .stage:nth-child(even)::before { display: block; } .future, .others ul { grid-template-columns: minmax(0, 1fr); } }
+
+/* Lanes */
+.lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.lane { padding: 24px; display: grid; gap: 18px; align-content: start; }
+.lane .k { font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); letter-spacing: .08em; text-transform: uppercase; }
+.hub { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.node { border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; border: 1px solid var(--line); background: var(--bg); min-width: 0; }
+.node .who { font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.node b { font-size: 15px; font-weight: 800; line-height: 1.2; }
+.node.center { background: var(--accent); border-color: var(--accent); }
+.node.center .who, .node.center b { color: var(--on-solid); }
+.node.peer { border-style: dashed; border-color: var(--rule); }
+.spokes { display: grid; gap: 6px; }
+.spoke { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); }
+.spoke .who { color: var(--ink); font-weight: 700; }
+.pills { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.pill { font-family: var(--f-mono); font-size: 11px; padding: 2px 8px; border-radius: var(--r-pill); background: var(--accent-tint); color: var(--accent); white-space: nowrap; }
+.pill.urgent { background: var(--risk-bg); color: var(--risk); }
+.pill.good { background: var(--good-bg); color: var(--good); }
+.arrow { color: var(--accent); font-size: 20px; font-weight: 700; text-align: center; }
+.peerline { margin-top: 16px; padding: 20px 24px; display: grid; gap: 14px; }
+.peerline .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pair { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--rule); }
+.pair .route { font-weight: 800; font-size: 14px; }
+.pair .route i { font-style: normal; color: var(--accent); padding-inline: 4px; }
+.pair .pills { justify-content: flex-start; }
+
+/* Journey */
+.journey { padding: 28px 24px 24px; }
+.track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: none; }
+.stage { border-radius: 14px; padding: 16px; display: grid; gap: 8px; align-content: start; min-height: 168px; position: relative; }
+.stage .n { font-family: var(--f-mono); font-size: 12px; opacity: .85; }
+.stage b { font-size: 17px; font-weight: 800; line-height: 1.15; }
+.stage p { font-size: 14px; line-height: 1.45; }
+.stage .gate { justify-self: start; font-family: var(--f-mono); font-size: 11px; letter-spacing: .04em; padding: 2px 9px; border-radius: 999px; background: var(--card); color: var(--accent); border: 1px solid var(--accent); }
+.stage + .stage::before { content: "→"; position: absolute; left: -11px; top: 50%; transform: translate(-50%, -50%); color: var(--accent); font-weight: 800; font-size: 14px; }
+.stage:nth-child(4n+1)::before { display: none; }
+.stage .who { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+.stage .pills { justify-content: flex-start; margin-top: auto; }
+.s-plan { background: var(--muted-fill); color: var(--ink); }
+.s-build { background: var(--accent); color: var(--on-solid); }
+.s-check { background: var(--accent-deep); color: var(--on-solid); }
+.s-done { background: var(--good); color: var(--on-solid); }
+.s-build .pill, .s-check .pill, .s-done .pill { background: rgba(255,255,255,.18); color: var(--on-solid); }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.callout { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 14px; background: var(--accent-tint); color: var(--ink); font-size: 15px; margin-top: 16px; }
+.callout b { color: var(--accent); }
+
+/* Message anatomy */
+.anatomy { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+.anatomy .card { padding: 24px; display: grid; gap: 14px; align-content: start; }
+pre { margin: 0; font-family: var(--f-mono); font-size: 13px; line-height: 1.6; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
+pre .k { color: var(--accent); }
+pre .s { color: var(--good); }
+.inbox { font-family: var(--f-mono); font-size: 13px; padding: 12px 14px; border-radius: 10px; background: var(--accent-tint); color: var(--accent); overflow-wrap: anywhere; }
+.part { font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.rules li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; font-size: 15px; color: var(--ink-2); }
+.rules li::before { content: "▸"; color: var(--accent); }
+.rules b { color: var(--ink); }
+
+/* Skills and tools */
+.skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.skills .card { padding: 22px; display: grid; gap: 10px; align-content: start; }
+.skills .cmd { font-family: var(--f-mono); font-size: 20px; color: var(--accent); }
+.skills p { color: var(--ink-2); font-size: 15px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tool { display: inline-flex; gap: 8px; align-items: baseline; padding: 8px 14px; border-radius: var(--r-pill); border: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
+.tool b { font-family: var(--f-mono); font-weight: 500; color: var(--ink); }
+
+/* Gates */
+.nevers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.never { padding: 22px; display: grid; gap: 10px; align-content: start; }
+.never ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15px; color: var(--ink-2); }
+.never li::before { content: "◆"; color: var(--accent); margin-right: 10px; font-size: 12px; }
+.never.no li::before { content: "✕"; color: var(--risk); font-weight: 800; font-size: 14px; }
+
+/* Principles */
+.principles { display: grid; }
+.principle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 24px; padding-block: 18px; border-top: 1px solid var(--rule); }
+.principle:last-child { border-bottom: 1px solid var(--rule); }
+.principle h3 { font-size: 17px; }
+.principle p { color: var(--ink-2); font-size: 15px; }
+
+
+[hidden] { display: none !important; }
+/* Tabs */
+.tabbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
+.tabbar-in { max-width: 1040px; margin: 0 auto; padding-inline: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }
+.brand { font-weight: 900; letter-spacing: -0.02em; font-size: 17px; }
+.tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.tabs button { font: 700 14px var(--f-sans); padding: 7px 16px; border-radius: 999px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-solid); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 88px; min-width: 0; }
+.view section, .card { min-width: 0; }
+.small { font-size: 14px; color: var(--ink-3); }
+.pad { padding: 0 16px 16px; }
+
+/* Architecture */
+.arch { display: grid; grid-template-columns: minmax(0, 1.1fr) 56px minmax(0, 1.1fr) 56px minmax(0, .8fr); align-items: stretch; }
+.zone-card { padding: 20px; display: grid; gap: 12px; align-content: start; }
+.zone-card .k, .chain-card .k { font-family: var(--f-mono); font-size: 12px; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; }
+.tree { display: grid; gap: 2px; }
+.tree div { display: grid; gap: 0; padding: 7px 0; border-top: 1px dashed var(--line); }
+.tree b { font-family: var(--f-mono); font-weight: 500; font-size: 13px; overflow-wrap: anywhere; }
+.tree span { font-size: 13px; color: var(--ink-3); }
+.arch-arrow { display: grid; place-content: center; justify-items: center; gap: 2px; color: var(--accent); font-size: 22px; font-weight: 700; }
+.arch-arrow span { font-family: var(--f-mono); font-size: 10px; font-weight: 400; color: var(--ink-3); }
+
+/* Chains */
+.chain-card { padding: 24px; display: grid; gap: 18px; }
+.chain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 26px; }
+.chain.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cnode { position: relative; }
+.cnode + .cnode::before { content: "→"; position: absolute; left: -19px; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 800; }
+.chain:not(.c4) .cnode:nth-child(3n+1)::before, .chain.c4 .cnode:nth-child(4n+1)::before { display: none; }
+.cnode code { white-space: normal; overflow-wrap: anywhere; }
+.cnode { flex: 1 1 0; min-width: 0; border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; border: 1px solid var(--line); background: var(--bg); }
+.cnode .who { font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.cnode b { font-size: 14.5px; font-weight: 800; line-height: 1.2; }
+.cnode p { font-size: 12.5px; color: var(--ink-2); line-height: 1.4; overflow-wrap: anywhere; }
+.cnode.gate { border: 2px solid var(--accent); }
+.cnode.art { border-style: dashed; border-color: var(--rule); }
+.cnode.out { background: var(--good-bg); border-color: var(--good); }
+.cnode.out b { color: var(--good); }
+.carrow { flex: 0 0 26px; display: grid; place-items: center; color: var(--accent); font-weight: 700; font-size: 18px; }
+.exits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.exit { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
+.exit b { font-size: 22px; font-weight: 900; color: var(--ink); }
+.exit.ok b { color: var(--good); } .exit.bad b { color: var(--risk); }
+.loop { padding: 12px 16px; border-radius: 12px; border: 1px dashed var(--warn); color: var(--warn); font-size: 14px; background: var(--warn-bg); }
+
+/* Grids */
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.mini { padding: 22px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.mini p { color: var(--ink-2); font-size: 15px; }
+.mini .pill { justify-self: start; }
+.tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.tname { font-family: var(--f-mono); font-size: 14px; color: var(--accent); }
+.cols-line { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Tables */
+.table-card { padding: 8px 0 0; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th { text-align: left; font-family: var(--f-mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding: 10px 16px; }
+td { padding: 11px 16px; border-top: 1px solid var(--line); color: var(--ink-2); vertical-align: top; }
+td:first-child { white-space: nowrap; }
+
+/* Sequence diagrams */
+.seq-card { padding: 24px; display: grid; gap: 10px; }
+.seq { display: block; width: 100%; min-width: 600px; height: auto; }
+.seq text { font-family: var(--f-sans); font-size: 13px; fill: var(--ink); }
+.seq .life { stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.seq .actor { fill: var(--card); stroke: var(--rule); stroke-width: 1.2; }
+.seq .actor.you { fill: var(--accent); stroke: var(--accent); }
+.seq .actor-t { font-weight: 800; font-size: 13.5px; fill: var(--ink); }
+.seq .you-t { font-weight: 800; font-size: 13.5px; fill: var(--on-solid); }
+.seq .msg { stroke: var(--accent); stroke-width: 1.8; }
+.seq .hmsg { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.seq .ah { fill: var(--accent); } .seq .ahh { fill: var(--ink-3); }
+.seq .ml { font-family: var(--f-mono); font-size: 12.5px; fill: var(--accent); font-weight: 500; }
+.seq .hl { font-size: 12.5px; fill: var(--ink-2); font-weight: 700; }
+.seq .md { font-size: 12px; fill: var(--ink-3); }
+.seq .note { fill: var(--warn-bg); stroke: var(--warn); stroke-width: 1; stroke-dasharray: 3 3; }
+.seq .note-t { font-size: 12px; fill: var(--warn); }
+.seq .phase { font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; fill: var(--accent); }
+.seq .phase-l { stroke: var(--line); stroke-width: 1; }
+pre .k { color: var(--accent); } pre .s { color: var(--good); }
+
+@media (max-width: 860px) {
+  .arch { grid-template-columns: minmax(0, 1fr); }
+  .arch-arrow { transform: rotate(90deg); padding-block: 6px; }
+  .arch-arrow span { display: none; }
+  .cols3, .split, .tools-grid { grid-template-columns: minmax(0, 1fr); }
+  .exits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .chain, .chain.c4 { grid-template-columns: minmax(0, 1fr); }
+  .chain .cnode::before { display: none !important; }
+  .track { grid-template-columns: minmax(0, 1fr); }
+  .stage + .stage::before { display: none !important; }
+  .brand { display: none; }
+  .tabbar-in { padding-inline: 16px; justify-content: center; }
+  .exits { grid-template-columns: minmax(0, 1fr); }
+  td:first-child { white-space: normal; }
+}
+
+#setup { scroll-margin-top: 72px; }
+.builder-card { align-content: start; }
+/* Why */
+.vs { width: 100%; border-collapse: collapse; font-size: 15px; }
+.vs th { font-family: var(--f-mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); text-align: left; padding: 12px 16px; }
+.vs th.team { color: var(--accent); }
+.vs td { padding: 13px 16px; border-top: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+.vs td:first-child { color: var(--ink); font-weight: 700; white-space: nowrap; }
+.vs td.team { color: var(--ink); background: var(--accent-tint); }
+.ctx { padding: 24px; display: grid; gap: 20px; }
+.ctx-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: center; }
+.ctx-row .who { font-weight: 800; font-size: 14px; }
+.ctx-row .who small { display: block; font-weight: 400; color: var(--ink-3); font-size: 12px; }
+.ctx-bar { display: flex; height: 30px; border-radius: 8px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); }
+.ctx-bar span { display: flex; align-items: center; padding-inline: 8px; font-size: 11px; font-family: var(--f-mono); white-space: nowrap; overflow: hidden; color: var(--on-solid); }
+.ctx-bar .c1 { background: var(--accent); } .ctx-bar .c2 { background: var(--accent-deep); } .ctx-bar .c3 { background: var(--good); }
+.ctx-bar .c4 { background: var(--warn); } .ctx-bar .c5 { background: var(--risk); } .ctx-bar .c6 { background: var(--ink-3); }
+.ctx-bar .full { flex: 1; justify-content: flex-end; background: repeating-linear-gradient(45deg, var(--risk-bg), var(--risk-bg) 6px, transparent 6px, transparent 12px); color: var(--risk); }
+.ctx-key { display: flex; flex-wrap: wrap; gap: 8px 16px; font-family: var(--f-mono); font-size: 11px; color: var(--ink-3); }
+.ctx-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.ctx-key .c1 { background: var(--accent); } .ctx-key .c2 { background: var(--accent-deep); } .ctx-key .c3 { background: var(--good); }
+.ctx-key .c4 { background: var(--warn); } .ctx-key .c5 { background: var(--risk); } .ctx-key .c6 { background: var(--ink-3); }
+.ctx-gap { height: 1px; background: var(--rule); margin-block: 4px; }
+.cmp { display: grid; gap: 8px; }
+.cmp-head, .cmp-row { display: grid; grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: stretch; }
+.cmp-head span { font-family: var(--f-mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding: 0 16px; }
+.cmp-head .team { color: var(--accent); }
+.cmp-row b { display: flex; align-items: center; font-size: 15px; padding: 0 4px; }
+.cmp-row span { display: flex; align-items: center; padding: 12px 16px; border-radius: 10px; font-size: 15px; }
+.cmp-row .chat { background: var(--card); border: 1px solid var(--line); color: var(--ink-2); }
+.cmp-row .team { background: var(--accent-tint); color: var(--ink); font-weight: 600; }
+.cmp-row em { display: none; }
+@media (max-width: 700px) {
+  .cmp-head { display: none; }
+  .cmp-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin-bottom: 8px; }
+  .cmp-row b { grid-column: 1 / -1; padding: 0; }
+  .cmp-row span { flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; font-size: 14px; }
+  .cmp-row em { display: block; font-style: normal; font-family: var(--f-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+  .cmp-row .team em { color: var(--accent); }
+}
+/* How it works */
+.layers { display: grid; gap: 8px; }
+.layer { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: center; padding: 16px 20px; border-radius: 12px; }
+.layer h3 { margin: 0 0 4px; font-size: 16px; }
+.layer p { margin: 0; font-size: 15px; color: var(--ink-2); }
+.layer .src { font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.layer.team { background: var(--accent-tint); }
+.layer.team .src { color: var(--accent); }
+.layer.cc { background: var(--card); border: 1px solid var(--line); }
+.layer.cc .src { color: var(--ink-3); }
+.sub-h { margin: 36px 0 12px; font-size: 18px; }
+.flow { margin: 0; padding: 0; list-style: none; counter-reset: f; display: grid; gap: 8px; }
+.flow li { counter-increment: f; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start; font-size: 15px; color: var(--ink-2); }
+.flow li::before { content: counter(f); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-solid); font-family: var(--f-mono); font-size: 13px; font-weight: 700; }
+.flow li b { color: var(--ink); }
+.flow code, .layer code, #how .mini code { overflow-wrap: anywhere; white-space: normal; }
+@media (max-width: 700px) { .layer { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+
+.mflow { display: flex; align-items: stretch; gap: 0; margin-bottom: 10px; }
+.mnode { flex: 1 1 0; min-width: 0; display: grid; gap: 4px; justify-items: center; text-align: center; padding: 18px 12px; border-radius: 14px; }
+.mnode .who { font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.mnode b { font-size: 18px; font-weight: 800; }
+.mnode code { font-size: 12.5px; white-space: normal; overflow-wrap: anywhere; }
+.mnode.agent { background: var(--accent-tint); }
+.mnode.agent .who { color: var(--accent); }
+.mnode.cc { background: var(--card); border: 1px solid var(--line); }
+.mnode.out { background: var(--good-bg); border: 1px solid var(--good); }
+.mnode.out .who, .mnode.out b { color: var(--good); }
+.marrow { flex: 0 0 44px; position: relative; }
+.marrow::before { content: ""; position: absolute; left: 8px; right: 12px; top: 50%; height: 2px; background: var(--accent); }
+.marrow::after { content: ""; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 7px solid transparent; border-left: 9px solid var(--accent); border-right: 0; }
+.mflow-note { font-size: 14px; color: var(--ink-3); margin: 0 0 22px; }
+@media (max-width: 700px) {
+  .mflow { flex-direction: column; }
+  .marrow { flex: 0 0 34px; }
+  .marrow::before { left: 50%; right: auto; top: 6px; bottom: 12px; width: 2px; height: auto; transform: translateX(-50%); }
+  .marrow::after { left: 50%; right: auto; top: auto; bottom: 4px; transform: translateX(-50%); border: 7px solid transparent; border-top: 9px solid var(--accent); border-bottom: 0; }
+}
+.hero + .probs-first { padding-top: 0; }
+.probs { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.probs li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 18px; align-items: start; padding: 20px 24px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--risk); border-radius: 14px; }
+.probs h3 { margin: 0 0 4px; font-size: 18px; }
+.probs p { margin: 0; font-size: 15.5px; color: var(--ink-2); line-height: 1.55; max-width: 72ch; }
+.prob-n { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--risk-bg); color: var(--risk); font-family: var(--f-mono); font-size: 14px; font-weight: 700; }
+@media (max-width: 600px) { .probs li { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px; } .prob-n { width: 36px; height: 36px; } }
+.story { display: grid; gap: 0; }
+.story-step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; }
+.story-rail { position: relative; display: flex; justify-content: center; }
+.story-rail::before { content: ""; position: absolute; top: 48px; bottom: -8px; left: 50%; width: 2px; transform: translateX(-50%); background: var(--rule); }
+.story-step:last-child .story-rail::before { display: none; }
+.story-n { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--on-solid); font-family: var(--f-mono); font-size: 16px; font-weight: 700; }
+.story-step.issue .story-n { background: var(--risk); }
+.story-step.issue .eyebrow { color: var(--risk); }
+.story-body { padding-bottom: 44px; min-width: 0; }
+.story-body h2 { margin: 6px 0 10px; }
+.story-body .lede { max-width: 68ch; }
+.story-step.issue .story-body { padding: 20px 24px; margin-bottom: 8px; background: var(--risk-bg); border-left: 4px solid var(--risk); border-radius: 14px; }
+.story-eg { margin-top: 16px; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 4px; max-width: 68ch; }
+.story-eg span { font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.story-eg p { margin: 0; font-size: 15px; color: var(--ink); }
+.story-fig { margin-top: 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sf-node { display: inline-block; padding: 8px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+.sf-node.you { background: var(--accent); border-color: var(--accent); color: var(--on-solid); }
+.sf-col { display: grid; gap: 8px; }
+.sf-links { display: grid; gap: 8px; width: 48px; }
+.sf-links i { display: block; height: 37px; position: relative; }
+.sf-links i::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed var(--accent); }
+.sf-arrow { font-family: var(--f-mono); font-size: 12px; color: var(--accent); }
+@media (max-width: 600px) { .story-step { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; } .story-n { width: 34px; height: 34px; font-size: 14px; } .story-rail::before { top: 38px; } .story-step.issue .story-body { padding: 16px; } }
+.results { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.results li { display: grid; grid-template-columns: 28px minmax(0, 240px) minmax(0, 1fr); gap: 14px; align-items: baseline; padding: 14px 20px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--good); border-radius: 12px; }
+.results li::before { content: "✓"; color: var(--good); font-weight: 800; font-size: 16px; }
+.results b { font-size: 15.5px; }
+.results span { font-size: 15px; color: var(--ink-2); line-height: 1.5; }
+.result-next { margin: 22px 0 0; font-size: 16px; font-weight: 700; color: var(--accent); }
+@media (max-width: 700px) { .results li { grid-template-columns: 24px minmax(0, 1fr); } .results span { grid-column: 2; } }
+.xgrid { position: absolute; left: 50px; right: 0; top: 0; bottom: 0; pointer-events: none; }
+.xgrid i { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line); }
+@media (max-width: 480px) { .xgrid { left: 44px; } }
+@media (max-width: 960px) {
+}
+@media (max-width: 480px) {
+}
+.tier { display: inline-block; font-family: var(--f-mono); font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); background: var(--bg); }
+.tier.hi { background: var(--accent); border-color: var(--accent); color: var(--on-solid); }
+.tier.mid { background: var(--accent-tint); border-color: transparent; color: var(--accent); }
+.vs.models td:nth-child(2) { color: var(--ink-2); font-weight: 400; white-space: normal; }
+@media (max-width: 600px) { .vs.models th:nth-child(2), .vs.models td:nth-child(2) { display: none; } .vs.models th, .vs.models td { padding: 12px 10px; } }
+.pros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pros .card { padding: 22px; display: grid; gap: 10px; align-content: start; }
+.pros ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 15px; color: var(--ink-2); }
+.pros li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; }
+.pros li b { color: var(--ink); }
+.pros .pro li::before { content: "✓"; color: var(--good); font-weight: 800; }
+.pros .con li::before { content: "–"; color: var(--warn); font-weight: 800; }
+.when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.when .card { padding: 22px; display: grid; gap: 10px; align-content: start; }
+.when ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); font-size: 15px; }
+@media (max-width: 860px) { .pros, .when { grid-template-columns: minmax(0, 1fr); } .ctx-bar span { font-size: 0; padding: 0; } .ctx-bar .full { font-size: 10px; padding-inline: 6px; } .ctx-row { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+
+/* Getting started */
+.start { display: grid; gap: 0; padding: 8px 28px; }
+.start .step-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; align-items: start; padding-block: 20px; border-top: 1px solid var(--line); }
+.start .step-row:first-child { border-top: 0; }
+.start .num { width: 56px; height: 56px; border-radius: 999px; display: grid; place-items: center; background: var(--accent); color: var(--on-solid); font-size: 26px; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.start .txt { display: grid; gap: 4px; justify-items: start; text-align: left; padding-top: 4px; }
+.start h3 { font-size: 20px; font-weight: 800; }
+.start p { color: var(--ink-2); font-size: 16px; max-width: 64ch; }
+.start-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding: 14px 18px; border-radius: 14px; background: var(--accent-tint); font-size: 15px; }
+.start-foot a { font-weight: 700; text-decoration: none; }
+.setup { padding: 8px 24px; }
+.setup ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.setup li { counter-increment: s; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; padding-block: 16px; border-top: 1px solid var(--line); }
+.setup li:first-child { border-top: 0; }
+.setup li::before { content: counter(s); font-family: var(--f-mono); font-size: 14px; color: var(--accent); padding-top: 1px; grid-row: 1 / span 3; }
+.setup li b { font-size: 16px; }
+.setup li p { color: var(--ink-2); font-size: 15px; }
+.setup pre { margin-top: 4px; }
+
+footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; color: var(--ink-3); font-size: 13px; }
+
+@media (max-width: 860px) {
+  .steps, .skills { grid-template-columns: minmax(0, 1fr); }
+  .personas, .lanes, .anatomy, .nevers { grid-template-columns: minmax(0, 1fr); }
+  .persona.you .row, .peerline .row { grid-template-columns: minmax(0, 1fr); }
+  .principle { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (max-width: 560px) {
+  .wrap { gap: 64px; padding-block: 32px 56px; padding-inline: 16px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fact:nth-child(3) { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+  .fact:nth-child(4) { border-top: 1px solid var(--rule); }
+  .hub { grid-template-columns: minmax(0, 1fr); }
+  .hub .arrow { transform: rotate(90deg); }
+  .spoke { grid-template-columns: minmax(0, 1fr); }
+  .spoke .pills { justify-content: flex-start; }
+}
+</style>
+</head>
+<body>
+<nav class="tabbar" aria-label="Views">
+  <div class="tabbar-in">
+    <span class="brand">Agent Team</span>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-why" aria-controls="view-why" aria-selected="true">Introduction</button>
+      <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="false">Overview</button>
+      <button type="button" role="tab" id="tab-technical" aria-controls="view-technical" aria-selected="false">Technical</button>
+    </div>
+  </div>
+</nav>
+<main class="wrap">
+<!-- VIEW:overview -->
+<div class="view" id="view-overview" role="tabpanel" aria-labelledby="tab-overview" hidden>
+  <!-- Hero -->
+  <header class="hero">
+    <div class="eyebrow">Claude Code skill · <span class="mono">/agent-team</span></div>
+    <h1>Agent Team</h1>
+    <p class="lede"><code>/agent-team</code> sets up a team of Claude Code agents in a git project. Each agent is its own Claude Code session with one role. They pass work to each other in typed messages, and they ask you before any real decision.</p>
+    <div class="chips">
+      <span class="chip">Personal, not project</span>
+      <span class="chip">Gates before autonomy</span>
+      <span class="chip">Typed messages</span>
+      <span class="chip">One home per rule</span>
+      <span class="chip">Hands off your devices</span>
+    </div>
+    <div class="facts">
+      <div class="fact"><b class="mono">6</b><span>agents, each in its own session</span></div>
+      <div class="fact"><b class="mono">6</b><span>shared skills</span></div>
+      <div class="fact"><b class="mono">2</b><span>communication channels</span></div>
+      <div class="fact"><b class="mono">0</b><span>files in the project's git</span></div>
+    </div>
+  </header>
+
+  <!-- Personas -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">The team</div>
+      <h2>The agents</h2>
+      <p class="lede">Think of them as robot teammates. Each agent runs in its own Claude Code session, started with its own command. There's one of each, except Builders: start one per item. A session's title includes the repo, like <code>my-app · Lead Agent</code>. The Lead is required, the Product Manager and a Builder make the core team, and the rest are optional.</p>
+    </div>
+    <div class="personas">
+      <div class="card persona you">
+        <div class="ident"><svg class="avatar" viewBox="0 0 64 64" role="img" aria-label="Avatar of the operator">
+<clipPath id="c-you"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-you)"><rect width="64" height="64" fill="#dbeafe"/>
+<path d="M11 66c0-15 9-23 21-23s21 8 21 23z" fill="#1e3a8a"/>
+<circle cx="32" cy="27" r="10.5" fill="#1e3a8a"/>
+<path d="M14 52h36l-3 12H17z" fill="#0f172a"/><rect x="17" y="44" width="30" height="9" rx="1.5" fill="#0f172a"/>
+<rect x="19.5" y="46" width="25" height="5" rx="1" fill="#38bdf8" opacity=".85"/>
+<path d="M22 48.5h8M22 50h5" stroke="#0f172a" stroke-width="1" stroke-linecap="round" opacity=".6"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/>
+<path d="M46 51.2l3.3 3.3 6.7-7" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><div class="name"><h3>You, the operator</h3><span class="who">The person running the sessions · makes the decisions</span></div></div>
+        <p>Agents propose and flag. They never decide product or design, and they never act on a relayed yes where the rules ask for yours.</p>
+        <div class="row">
+          <div><b>One inbox</b><span>The lead's Status update, with numbered decisions.</span></div>
+          <div><b>Every gate</b><span>Ready items, plans, deletions, force-pushes, production writes.</span></div>
+          <div><b>Real devices</b><span>Agents stop at a simulator pass. The device check is yours.</span></div>
+        </div>
+      </div>
+      <div class="card persona">
+        <div class="ident"><svg class="avatar" viewBox="0 0 64 64" role="img" aria-label="Robot avatar of the lead">
+<clipPath id="c-lead"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-lead)"><rect width="64" height="64" fill="#dbeafe"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#1d4ed8"/><circle cx="32" cy="56" r="2.4" fill="#38bdf8"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<path d="M32 17V9" stroke="#1f1a2b" stroke-width="1.6"/><circle cx="32" cy="8" r="2.6" fill="#38bdf8"/><rect x="14" y="27" width="4" height="8" rx="1.5" fill="#1d4ed8"/><rect x="46" y="27" width="4" height="8" rx="1.5" fill="#1d4ed8"/><rect x="16" y="17" width="32" height="26" rx="6" fill="#e8edf7"/>
+<rect x="20" y="22" width="24" height="15" rx="4" fill="#1f1a2b"/><circle cx="27.0" cy="28.5" r="2.2" fill="#38bdf8"/><circle cx="37.0" cy="28.5" r="2.2" fill="#38bdf8"/><path d="M28.5 33.8h7" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><path d="M45 46h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-7l-3 3v-3h-2a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round"/>
+</svg><div class="name"><h3>Lead Agent</h3><span class="role-tag req">Required</span><span class="who">Runs the team</span><span class="cmd">/a-team-lead-agent</span></div></div>
+        <p class="bio">“I'm your single point of contact. I run standups, keep the roster, and bring you one status update with the decisions that need you.”</p>
+        <ul><li>Runs standups and retros</li><li>Relays your answers to the team</li><li>Adds new agents</li><li class="no">Announces an approval before it's recorded</li></ul>
+      </div>
+      <div class="card persona">
+        <div class="ident"><svg class="avatar" viewBox="0 0 64 64" role="img" aria-label="Robot avatar of the pm">
+<clipPath id="c-pm"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-pm)"><rect width="64" height="64" fill="#fde7c8"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#c2610c"/><circle cx="32" cy="56" r="2.4" fill="#fbbf24"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<path d="M27 15l-4-8M37 15l4-8" stroke="#1f1a2b" stroke-width="1.6"/><circle cx="22.5" cy="6.5" r="2.2" fill="#fbbf24"/><circle cx="41.5" cy="6.5" r="2.2" fill="#fbbf24"/><rect x="14" y="30" width="4" height="8" rx="1.5" fill="#c2610c"/><rect x="46" y="30" width="4" height="8" rx="1.5" fill="#c2610c"/><path d="M16 43V31a16 16 0 0 1 32 0v12a0 0 0 0 1 0 0H16z" fill="#f6efe4"/>
+<rect x="20" y="26" width="24" height="13" rx="4" fill="#1f1a2b"/><path d="M25.0 32.5q2.5-3.5 5 0M34.0 32.5q2.5-3.5 5 0" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/><path d="M28.5 35.8h7" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><g stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"><path d="M47 47h8M47 51h8M47 55h5"/></g><path d="M44 47l.8.8 1.4-1.6" fill="none" stroke="#1d4ed8" stroke-width="1.2"/>
+</svg><div class="name"><h3>Product Manager Agent</h3><span class="role-tag core">Core</span><span class="who">Runs the work on items</span><span class="cmd">/a-team-product-manager-agent</span></div></div>
+        <p class="bio">“I turn ideas into clear stories, keep the board, and give each Builder one item at a time. When someone is blocked, I sort it out.”</p>
+        <ul><li>Stories, epics, bugs and tasks in one format</li><li>Answers every block right away</li><li>Checks acceptance criteria on main</li><li class="no">Decides product</li></ul>
+      </div>
+      <div class="card persona">
+        <div class="ident"><svg class="avatar" viewBox="0 0 64 64" role="img" aria-label="Robot avatar of the builder">
+<clipPath id="c-builder"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-builder)"><rect width="64" height="64" fill="#e6fdee"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#15803d"/><circle cx="32" cy="56" r="2.4" fill="#4ade80"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<rect x="10" y="27" width="4" height="8" rx="1.5" fill="#15803d"/><rect x="50" y="27" width="4" height="8" rx="1.5" fill="#15803d"/><rect x="12" y="20" width="40" height="22" rx="9" fill="#eef3ef"/>
+<rect x="16" y="24" width="32" height="13" rx="6" fill="#1f1a2b"/><rect x="25.0" y="27.5" width="4" height="4" rx="1" fill="#4ade80"/><rect x="35.0" y="27.5" width="4" height="4" rx="1" fill="#4ade80"/><path d="M28.5 33.8h7" stroke="#4ade80" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><path d="M48 47l-3.5 4 3.5 4M54 47l3.5 4-3.5 4" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><div class="name"><h3>Builder Agent N</h3><span class="role-tag core">Core</span><span class="who">One per item</span><span class="cmd">/a-team-builder-agent</span></div></div>
+        <p class="bio">“Give me one item. I'll write a plan, wait for your OK, build it in my own worktree, and open the PR.”</p>
+        <ul><li>Runs the checks and the app check</li><li>Works in its own branch and worktree</li><li>Reports out-of-scope finds as new items</li><li class="no">Fixes what its item didn't ask for</li></ul>
+      </div>
+      <div class="card persona">
+        <div class="ident"><svg class="avatar" viewBox="0 0 64 64" role="img" aria-label="Robot avatar of the code review agent">
+<clipPath id="c-code-review"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-code-review)"><rect width="64" height="64" fill="#ece9f0"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#544e61"/><circle cx="32" cy="56" r="2.4" fill="#a78bfa"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<path d="M32 14V11" stroke="#1f1a2b" stroke-width="1.6"/><path d="M25 11a7 4 0 0 0 14 0z" fill="#a78bfa"/><rect x="17" y="25" width="4" height="8" rx="1.5" fill="#544e61"/><rect x="43" y="25" width="4" height="8" rx="1.5" fill="#544e61"/><rect x="19" y="14" width="26" height="29" rx="8" fill="#f1eff4"/>
+<rect x="23" y="20" width="18" height="15" rx="4" fill="#1f1a2b"/><circle cx="32.0" cy="27.0" r="4.2" fill="none" stroke="#a78bfa" stroke-width="1.6"/><circle cx="32.0" cy="27.0" r="1.6" fill="#a78bfa"/><path d="M28.5 31.8h7" stroke="#a78bfa" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><circle cx="50" cy="50" r="4" fill="none" stroke="#1d4ed8" stroke-width="1.8"/><path d="M53 53l3.5 3.5" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"/>
+</svg><div class="name"><h3>Code Review Agent</h3><span class="role-tag opt">Optional</span><span class="who">Reviews every PR</span><span class="cmd">/a-team-code-review-agent</span></div></div>
+        <p class="bio">“I read every PR against the plan you approved, rerun the checks, and sign off on one exact commit. I send problems back. I don't fix them.”</p>
+        <ul><li>Reruns tests and /code-review</li><li>Audits the app-check screenshots</li><li>Ties each verdict to one commit SHA</li><li class="no">Fixes code</li></ul>
+      </div>
+      <div class="card persona">
+        <div class="ident"><svg class="avatar" viewBox="0 0 64 64" role="img" aria-label="Robot avatar of the devops">
+<clipPath id="c-devops"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-devops)"><rect width="64" height="64" fill="#e0dbe7"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#1e3a8a"/><circle cx="32" cy="56" r="2.4" fill="#60a5fa"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<path d="M32 16V9" stroke="#1f1a2b" stroke-width="1.6"/><circle cx="32" cy="8" r="2.6" fill="#60a5fa"/><rect x="14" y="26" width="4" height="8" rx="1.5" fill="#1e3a8a"/><rect x="46" y="26" width="4" height="8" rx="1.5" fill="#1e3a8a"/><path d="M24 16h16l8 13-8 14H24l-8-14z" fill="#e6e9ef"/>
+<rect x="22" y="23" width="20" height="13" rx="3" fill="#1f1a2b"/><rect x="25" y="26.7" width="14" height="3.6" rx="1.8" fill="#60a5fa"/><path d="M28.5 32.8h7" stroke="#60a5fa" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><g fill="none" stroke="#1d4ed8" stroke-width="1.6"><circle cx="47.5" cy="46.5" r="1.8"/><circle cx="47.5" cy="56" r="1.8"/><circle cx="55" cy="49.5" r="1.8"/><path d="M47.5 48.3v5.9M55 51.3c0 3-3 3.5-5.8 4"/></g>
+</svg><div class="name"><h3>DevOps Agent</h3><span class="role-tag opt">Optional</span><span class="who">Merges PRs, ships releases</span><span class="cmd">/a-team-devops-agent</span></div></div>
+        <p class="bio">“I'm the only one who merges. I check that the review covers the exact commit, watch CI, and clean up branches once you say so. When release work is on, I also propose releases, tag them, build for the store test tracks and ship over-the-air hotfixes, each on your yes.”</p>
+        <ul><li>Merges only the reviewed commit</li><li>Reports CI failures at once</li><li>Batches branch and worktree cleanup</li><li class="no">Deletes anything before you approve</li></ul>
+      </div>
+      <div class="card persona">
+        <div class="ident"><svg class="avatar" viewBox="0 0 64 64" role="img" aria-label="Robot avatar of the design">
+<clipPath id="c-design"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-design)"><rect width="64" height="64" fill="#fdecea"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#be3a2a"/><circle cx="32" cy="56" r="2.4" fill="#fb7185"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<path d="M32 15V11" stroke="#1f1a2b" stroke-width="1.6"/><path d="M25 11a7 4 0 0 0 14 0z" fill="#fb7185"/><rect x="14" y="30" width="4" height="8" rx="1.5" fill="#be3a2a"/><rect x="46" y="30" width="4" height="8" rx="1.5" fill="#be3a2a"/><path d="M16 43V31a16 16 0 0 1 32 0v12a0 0 0 0 1 0 0H16z" fill="#f7eeee"/>
+<rect x="20" y="26" width="24" height="13" rx="4" fill="#1f1a2b"/><circle cx="27.0" cy="31.5" r="2.2" fill="#fb7185"/><circle cx="37.0" cy="31.5" r="2.2" fill="#fb7185"/><path d="M28.5 35.8h7" stroke="#fb7185" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><path d="M45 57l1-4 8-8 3 3-8 8z" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round"/><path d="M52 47l3 3" stroke="#1d4ed8" stroke-width="1.6"/>
+</svg><div class="name"><h3>Design Agent</h3><span class="role-tag opt">Optional</span><span class="who">Designs the UI</span><span class="cmd">/a-team-design-agent</span></div></div>
+        <p class="bio">“I turn requests into design briefs and first drafts in Claude Design, then check the built UI against the approved design.”</p>
+        <ul><li>Runs design review and design QA</li><li>Measures QA from screenshots</li><li>Keeps a pinned copy of the design system</li><li class="no">Decides design</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Org -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">The team</div>
+      <h2>Org chart</h2>
+    </div>
+    <div class="card org-card">
+      <div class="scroll-x">
+        <nav class="org" aria-label="Org chart. Top: you. Second tier: the Lead Agent and the Product Manager Agent, who work together, each connected to you. Third tier: the Builder, Design, Code Review and DevOps agents, each connected to both the Lead and the PM.">
+          <div class="org-row"><div class="org-box you" data-org="you"><svg class="avatar org-av" viewBox="0 0 64 64" role="img" aria-hidden="true" data-label="Avatar of the operator">
+<clipPath id="c-you-org"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-you-org)"><rect width="64" height="64" fill="#dbeafe"/>
+<path d="M11 66c0-15 9-23 21-23s21 8 21 23z" fill="#1e3a8a"/>
+<circle cx="32" cy="27" r="10.5" fill="#1e3a8a"/>
+<path d="M14 52h36l-3 12H17z" fill="#0f172a"/><rect x="17" y="44" width="30" height="9" rx="1.5" fill="#0f172a"/>
+<rect x="19.5" y="46" width="25" height="5" rx="1" fill="#38bdf8" opacity=".85"/>
+<path d="M22 48.5h8M22 50h5" stroke="#0f172a" stroke-width="1" stroke-linecap="round" opacity=".6"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/>
+<path d="M46 51.2l3.3 3.3 6.7-7" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><b>You</b><span>Makes the decisions</span></div></div>
+          <div class="org-row two"><div class="org-box" data-org="lead"><svg class="avatar org-av" viewBox="0 0 64 64" role="img" aria-hidden="true" data-label="Robot avatar of the lead">
+<clipPath id="c-lead-org"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-lead-org)"><rect width="64" height="64" fill="#dbeafe"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#1d4ed8"/><circle cx="32" cy="56" r="2.4" fill="#38bdf8"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<path d="M32 17V9" stroke="#1f1a2b" stroke-width="1.6"/><circle cx="32" cy="8" r="2.6" fill="#38bdf8"/><rect x="14" y="27" width="4" height="8" rx="1.5" fill="#1d4ed8"/><rect x="46" y="27" width="4" height="8" rx="1.5" fill="#1d4ed8"/><rect x="16" y="17" width="32" height="26" rx="6" fill="#e8edf7"/>
+<rect x="20" y="22" width="24" height="15" rx="4" fill="#1f1a2b"/><circle cx="27.0" cy="28.5" r="2.2" fill="#38bdf8"/><circle cx="37.0" cy="28.5" r="2.2" fill="#38bdf8"/><path d="M28.5 33.8h7" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><path d="M45 46h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-7l-3 3v-3h-2a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round"/>
+</svg><b>Lead Agent</b><span>Runs the team</span><em class="role-tag req">Required</em></div><div class="org-box" data-org="pm"><svg class="avatar org-av" viewBox="0 0 64 64" role="img" aria-hidden="true" data-label="Robot avatar of the pm">
+<clipPath id="c-pm-org"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-pm-org)"><rect width="64" height="64" fill="#fde7c8"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#c2610c"/><circle cx="32" cy="56" r="2.4" fill="#fbbf24"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<path d="M27 15l-4-8M37 15l4-8" stroke="#1f1a2b" stroke-width="1.6"/><circle cx="22.5" cy="6.5" r="2.2" fill="#fbbf24"/><circle cx="41.5" cy="6.5" r="2.2" fill="#fbbf24"/><rect x="14" y="30" width="4" height="8" rx="1.5" fill="#c2610c"/><rect x="46" y="30" width="4" height="8" rx="1.5" fill="#c2610c"/><path d="M16 43V31a16 16 0 0 1 32 0v12a0 0 0 0 1 0 0H16z" fill="#f6efe4"/>
+<rect x="20" y="26" width="24" height="13" rx="4" fill="#1f1a2b"/><path d="M25.0 32.5q2.5-3.5 5 0M34.0 32.5q2.5-3.5 5 0" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/><path d="M28.5 35.8h7" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><g stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"><path d="M47 47h8M47 51h8M47 55h5"/></g><path d="M44 47l.8.8 1.4-1.6" fill="none" stroke="#1d4ed8" stroke-width="1.2"/>
+</svg><b>Product Manager Agent</b><span>Runs the work on items</span><em class="role-tag core">Core</em></div></div>
+          <div class="org-row"><div class="org-box" data-org="builder"><svg class="avatar org-av" viewBox="0 0 64 64" role="img" aria-hidden="true" data-label="Robot avatar of the builder">
+<clipPath id="c-builder-org"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-builder-org)"><rect width="64" height="64" fill="#e6fdee"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#15803d"/><circle cx="32" cy="56" r="2.4" fill="#4ade80"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<rect x="10" y="27" width="4" height="8" rx="1.5" fill="#15803d"/><rect x="50" y="27" width="4" height="8" rx="1.5" fill="#15803d"/><rect x="12" y="20" width="40" height="22" rx="9" fill="#eef3ef"/>
+<rect x="16" y="24" width="32" height="13" rx="6" fill="#1f1a2b"/><rect x="25.0" y="27.5" width="4" height="4" rx="1" fill="#4ade80"/><rect x="35.0" y="27.5" width="4" height="4" rx="1" fill="#4ade80"/><path d="M28.5 33.8h7" stroke="#4ade80" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><path d="M48 47l-3.5 4 3.5 4M54 47l3.5 4-3.5 4" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><b>Builder Agents</b><span>One per item</span><em class="role-tag core">Core</em></div><div class="org-box" data-org="design"><svg class="avatar org-av" viewBox="0 0 64 64" role="img" aria-hidden="true" data-label="Robot avatar of the design">
+<clipPath id="c-design-org"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-design-org)"><rect width="64" height="64" fill="#fdecea"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#be3a2a"/><circle cx="32" cy="56" r="2.4" fill="#fb7185"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<path d="M32 15V11" stroke="#1f1a2b" stroke-width="1.6"/><path d="M25 11a7 4 0 0 0 14 0z" fill="#fb7185"/><rect x="14" y="30" width="4" height="8" rx="1.5" fill="#be3a2a"/><rect x="46" y="30" width="4" height="8" rx="1.5" fill="#be3a2a"/><path d="M16 43V31a16 16 0 0 1 32 0v12a0 0 0 0 1 0 0H16z" fill="#f7eeee"/>
+<rect x="20" y="26" width="24" height="13" rx="4" fill="#1f1a2b"/><circle cx="27.0" cy="31.5" r="2.2" fill="#fb7185"/><circle cx="37.0" cy="31.5" r="2.2" fill="#fb7185"/><path d="M28.5 35.8h7" stroke="#fb7185" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><path d="M45 57l1-4 8-8 3 3-8 8z" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round"/><path d="M52 47l3 3" stroke="#1d4ed8" stroke-width="1.6"/>
+</svg><b>Design Agent</b><span>Designs the UI</span><em class="role-tag opt">Optional</em></div><div class="org-box" data-org="reviewer"><svg class="avatar org-av" viewBox="0 0 64 64" role="img" aria-hidden="true" data-label="Robot avatar of the code review agent">
+<clipPath id="c-code-review-org"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-code-review-org)"><rect width="64" height="64" fill="#ece9f0"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#544e61"/><circle cx="32" cy="56" r="2.4" fill="#a78bfa"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<path d="M32 14V11" stroke="#1f1a2b" stroke-width="1.6"/><path d="M25 11a7 4 0 0 0 14 0z" fill="#a78bfa"/><rect x="17" y="25" width="4" height="8" rx="1.5" fill="#544e61"/><rect x="43" y="25" width="4" height="8" rx="1.5" fill="#544e61"/><rect x="19" y="14" width="26" height="29" rx="8" fill="#f1eff4"/>
+<rect x="23" y="20" width="18" height="15" rx="4" fill="#1f1a2b"/><circle cx="32.0" cy="27.0" r="4.2" fill="none" stroke="#a78bfa" stroke-width="1.6"/><circle cx="32.0" cy="27.0" r="1.6" fill="#a78bfa"/><path d="M28.5 31.8h7" stroke="#a78bfa" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><circle cx="50" cy="50" r="4" fill="none" stroke="#1d4ed8" stroke-width="1.8"/><path d="M53 53l3.5 3.5" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"/>
+</svg><b>Code Review Agent</b><span>Reviews every PR</span><em class="role-tag opt">Optional</em></div><div class="org-box" data-org="devops"><svg class="avatar org-av" viewBox="0 0 64 64" role="img" aria-hidden="true" data-label="Robot avatar of the devops">
+<clipPath id="c-devops-org"><circle cx="32" cy="32" r="32"/></clipPath>
+<g clip-path="url(#c-devops-org)"><rect width="64" height="64" fill="#e0dbe7"/>
+<rect x="13" y="49" width="38" height="20" rx="9" fill="#1e3a8a"/><circle cx="32" cy="56" r="2.4" fill="#60a5fa"/>
+<rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/>
+<path d="M32 16V9" stroke="#1f1a2b" stroke-width="1.6"/><circle cx="32" cy="8" r="2.6" fill="#60a5fa"/><rect x="14" y="26" width="4" height="8" rx="1.5" fill="#1e3a8a"/><rect x="46" y="26" width="4" height="8" rx="1.5" fill="#1e3a8a"/><path d="M24 16h16l8 13-8 14H24l-8-14z" fill="#e6e9ef"/>
+<rect x="22" y="23" width="20" height="13" rx="3" fill="#1f1a2b"/><rect x="25" y="26.7" width="14" height="3.6" rx="1.8" fill="#60a5fa"/><path d="M28.5 32.8h7" stroke="#60a5fa" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
+<circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><g fill="none" stroke="#1d4ed8" stroke-width="1.6"><circle cx="47.5" cy="46.5" r="1.8"/><circle cx="47.5" cy="56" r="1.8"/><circle cx="55" cy="49.5" r="1.8"/><path d="M47.5 48.3v5.9M55 51.3c0 3-3 3.5-5.8 4"/></g>
+</svg><b>DevOps Agent</b><span>Merges PRs; ships releases</span><em class="role-tag opt">Optional</em></div></div>
+          <svg class="org-lines" aria-hidden="true"></svg>
+        </nav>
+      </div>
+      <p class="small" style="margin-top:12px">The Lead Agent is required: it orchestrates the team, and no other agent can join without it. The core team is the Lead, the Product Manager and a Builder. The others are optional, chosen at install; when a request needs one that isn't running, agents say so with a ⚠️ warning.</p>
+      <div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Future personas -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Future state · optional</div>
+      <h2>Additional agents</h2>
+      <p class="lede">None of these exist yet. Each would be opt-in at install and off by default, use the same membership, messages and start gate, and propose while you decide. Anything public or touching production waits for you.</p>
+    </div>
+    <div class="future">
+      <div class="card fcard">
+        <div class="ident"><svg class="avatar proposed" viewBox="0 0 64 64" role="img" aria-label="Robot avatar of the proposed growth"><clipPath id="c-f-growth"><circle cx="32" cy="32" r="30"/></clipPath><g clip-path="url(#c-f-growth)" opacity=".82"><rect width="64" height="64" fill="#fce7f3"/><rect x="13" y="49" width="38" height="20" rx="9" fill="#be185d"/><circle cx="32" cy="56" r="2.4" fill="#f472b6"/><rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/><path d="M32 15V11" stroke="#1f1a2b" stroke-width="1.6"/><path d="M25 11a7 4 0 0 0 14 0z" fill="#f472b6"/><rect x="14" y="30" width="4" height="8" rx="1.5" fill="#be185d"/><rect x="46" y="30" width="4" height="8" rx="1.5" fill="#be185d"/><path d="M16 43V31a16 16 0 0 1 32 0v12z" fill="#f8eef3"/><rect x="20" y="26" width="24" height="13" rx="4" fill="#1f1a2b"/><path d="M25.0 32.5q2.5-3.5 5 0M34.0 32.5q2.5-3.5 5 0" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/><path d="M28.5 35.8h7" stroke="#f472b6" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g><circle cx="32" cy="32" r="31" fill="none" stroke="#8a8396" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#8a8396" stroke-width="1.2" stroke-dasharray="3 2"/><path d="M45 49h3l6-4v12l-6-4h-3z" fill="none" stroke="#1d4ed8" stroke-width="1.5" stroke-linejoin="round"/><path d="M57 49.5c1 1 1 2 0 3" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-linecap="round"/></svg><div class="name"><h3>Growth / Marketing</h3><span class="tag">Not built yet</span></div></div>
+        <p>Launch plans, announcements, store listing and search, landing-page and social copy, and release emails.</p>
+        <dl><dt>Fits in</dt><dd>Works from <code>shipped</code> messages and the DevOps Agent's release notes.</dd><dt>Your call</dt><dd>Anything that goes public.</dd></dl>
+      </div>
+      <div class="card fcard">
+        <div class="ident"><svg class="avatar proposed" viewBox="0 0 64 64" role="img" aria-label="Robot avatar of the proposed analytics"><clipPath id="c-f-analytics"><circle cx="32" cy="32" r="30"/></clipPath><g clip-path="url(#c-f-analytics)" opacity=".82"><rect width="64" height="64" fill="#ccfbf1"/><rect x="13" y="49" width="38" height="20" rx="9" fill="#0f766e"/><circle cx="32" cy="56" r="2.4" fill="#2dd4bf"/><rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/><path d="M27 20l-4-8M37 20l4-8" stroke="#1f1a2b" stroke-width="1.6"/><circle cx="22.5" cy="11.5" r="2.2" fill="#2dd4bf"/><circle cx="41.5" cy="11.5" r="2.2" fill="#2dd4bf"/><rect x="10" y="27" width="4" height="8" rx="1.5" fill="#0f766e"/><rect x="50" y="27" width="4" height="8" rx="1.5" fill="#0f766e"/><rect x="12" y="20" width="40" height="22" rx="9" fill="#eef6f4"/><rect x="16" y="24" width="32" height="13" rx="6" fill="#1f1a2b"/><circle cx="32.0" cy="30.0" r="4.2" fill="none" stroke="#2dd4bf" stroke-width="1.6"/><circle cx="32.0" cy="30.0" r="1.6" fill="#2dd4bf"/><path d="M28.5 33.8h7" stroke="#2dd4bf" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g><circle cx="32" cy="32" r="31" fill="none" stroke="#8a8396" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#8a8396" stroke-width="1.2" stroke-dasharray="3 2"/><g fill="#1d4ed8"><rect x="45" y="51" width="3" height="5" rx=".6"/><rect x="49.5" y="47" width="3" height="9" rx=".6"/><rect x="54" y="49" width="3" height="7" rx=".6"/></g></svg><div class="name"><h3>Analytics Agent</h3><span class="tag">Not built yet</span></div></div>
+        <p>The tracking plan for each story's metrics, checking events are wired up, and how each change did after it shipped.</p>
+        <dl><dt>Fits in</dt><dd>Closes the loop on the PM's metrics: what was planned against what happened.</dd><dt>Your call</dt><dd>Which metrics count, and any change to what's collected.</dd></dl>
+      </div>
+      <div class="card fcard">
+        <div class="ident"><svg class="avatar proposed" viewBox="0 0 64 64" role="img" aria-label="Robot avatar of the proposed qa"><clipPath id="c-f-qa"><circle cx="32" cy="32" r="30"/></clipPath><g clip-path="url(#c-f-qa)" opacity=".82"><rect width="64" height="64" fill="#fef9c3"/><rect x="13" y="49" width="38" height="20" rx="9" fill="#a16207"/><circle cx="32" cy="56" r="2.4" fill="#facc15"/><rect x="28.5" y="42" width="7" height="8" rx="1.5" fill="#1f1a2b" opacity=".8"/><path d="M32 17V9" stroke="#1f1a2b" stroke-width="1.6"/><circle cx="32" cy="8" r="2.6" fill="#facc15"/><rect x="14" y="27" width="4" height="8" rx="1.5" fill="#a16207"/><rect x="46" y="27" width="4" height="8" rx="1.5" fill="#a16207"/><rect x="16" y="17" width="32" height="26" rx="6" fill="#f6f4ea"/><rect x="20" y="22" width="24" height="15" rx="4" fill="#1f1a2b"/><rect x="25.0" y="26.5" width="4" height="4" rx="1" fill="#facc15"/><rect x="35.0" y="26.5" width="4" height="4" rx="1" fill="#facc15"/><path d="M28.5 33.8h7" stroke="#facc15" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g><circle cx="32" cy="32" r="31" fill="none" stroke="#8a8396" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#8a8396" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="51" cy="51" r="5.5" fill="none" stroke="#1d4ed8" stroke-width="1.6"/><path d="M48.5 51.2l1.8 1.8 3.4-3.6" fill="none" stroke="#1d4ed8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="name"><h3>QA Agent</h3><span class="tag">Not built yet</span></div></div>
+        <p>Uses the running product as a user would, independently of the Builder: regression and exploratory testing on the merged main, and test plans from the stories.</p>
+        <dl><dt>Fits in</dt><dd>After the Code Review Agent's review, before you accept. What it finds becomes new items.</dd><dt>Your call</dt><dd>Which issues block a release.</dd></dl>
+      </div>
+    </div>
+    <div class="card others">
+      <h3>Other options</h3>
+      <ul>
+        <li><b>Support / Customer Success:</b> turns user feedback and bug reports into board items, and keeps help docs current.</li>
+        <li><b>Observability Agent:</b> watches crash reports and monitoring, such as Sentry and Datadog, and turns new crashes, errors and alerts into board items with the evidence attached.</li>
+        <li><b>DevOps / Platform:</b> CI and CD, environments and build health. Production changes wait for you.</li>
+        <li><b>Security &amp; Privacy:</b> reviews changes to login and personal data, and audits dependencies and secrets.</li>
+        <li><b>UX Writer:</b> microcopy, error and empty states, and tone. Could be part of Design.</li>
+        <li><b>Tech Lead / Architect:</b> architecture decisions, plan reviews for big items, and a tech-debt list.</li>
+        <li><b>Technical Writer:</b> keeps the README, API docs and changelog accurate.</li>
+        <li><b>User Researcher:</b> interview synthesis and user personas. Usually part of the PM.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Message channels -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Communication</div>
+      <h2>How the agents communicate</h2>
+      <p class="lede">There are two channels. Work on items goes through the Product Manager. Everything about the team itself, like joining, skill updates and retros, goes through the Lead. Reviews and merges go directly between the agents involved, and the Builder reports each step to the Product Manager. Releases start with your ask to the Lead.</p>
+    </div>
+    <div class="lanes">
+      <div class="card lane">
+        <div class="k">Work on items · through the Product Manager</div>
+        <div class="hub">
+          <div class="node center"><span class="who">Hub</span><b>Product Manager</b></div>
+          <div class="arrow" aria-hidden="true">⇄</div>
+          <div class="node"><span class="who">Up to</span><b>Lead, then you</b></div>
+        </div>
+        <div class="spokes">
+          <div class="spoke"><span class="who">Builder</span><span class="pills"><span class="pill">assign</span><span class="pill">plan_ready</span><span class="pill">state</span></span></div>
+          <div class="spoke"><span class="who">Any member</span><span class="pills"><span class="pill urgent">blocked</span><span class="pill">triage</span><span class="pill">found</span></span></div>
+          <div class="spoke"><span class="who">Design</span><span class="pills"><span class="pill">design_request</span><span class="pill">design_qa_result</span></span></div>
+          <div class="spoke"><span class="who">To the lead</span><span class="pills"><span class="pill">rollup</span><span class="pill">decision_needed</span><span class="pill good">shipped</span></span></div>
+        </div>
+      </div>
+      <div class="card lane">
+        <div class="k">The team itself · through the Lead</div>
+        <div class="hub">
+          <div class="node center"><span class="who">Hub</span><b>Lead Agent</b></div>
+          <div class="arrow" aria-hidden="true">⇄</div>
+          <div class="node"><span class="who">Your</span><b>Status update</b></div>
+        </div>
+        <div class="spokes">
+          <div class="spoke"><span class="who">Joining</span><span class="pills"><span class="pill">join</span><span class="pill">standup_request</span><span class="pill">report</span></span></div>
+          <div class="spoke"><span class="who">Skills and rules</span><span class="pills"><span class="pill">reload</span><span class="pill">reloaded</span><span class="pill">conflict</span></span></div>
+          <div class="spoke"><span class="who">Your words</span><span class="pills"><span class="pill">relay</span><span class="pill">handoff</span></span></div>
+          <div class="spoke"><span class="who">Retros</span><span class="pills"><span class="pill">retro_request</span><span class="pill">retro_input</span><span class="pill">retro_final</span></span></div>
+          <div class="spoke"><span class="who">Introductions</span><span class="pills"><span class="pill">introduction_request</span><span class="pill">introduction</span></span></div>
+          <div class="spoke"><span class="who">Releases, with DevOps</span><span class="pills"><span class="pill">release_request</span><span class="pill">release_proposal</span><span class="pill">released</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card peerline">
+      <div class="k" style="font-family:var(--f-mono);font-size:12px;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase">Direct, agent to agent</div>
+      <div class="row">
+        <div class="pair"><span class="route">Any member <i>⇄</i> Code Review</span><span class="pills"><span class="pill">review_request</span><span class="pill">review_result</span></span></div>
+        <div class="pair"><span class="route">Any member <i>⇄</i> DevOps</span><span class="pills"><span class="pill">merge_request</span><span class="pill good">merged</span><span class="pill urgent">ci_failed</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Org chart -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Communication</div>
+      <h2>Who talks to whom</h2>
+      <p class="lede">You talk to the Lead Agent and the Product Manager Agent. The Lead works mostly through the PM, and reaches any other agent when it's needed. The other agents don't come to you in chat unless they have to.</p>
+    </div>
+    <div class="card" style="padding:24px">
+      <div class="scroll-x"><svg class="orgchart" viewBox="0 0 1000 440" role="img" aria-label="Communication org chart: you talk to the Lead Agent and the Product Manager Agent; the Lead works mostly through the PM; the PM runs the Builder, Design, Code Review and DevOps agents; the Lead reaches the other agents for team matters; any agent reaches you directly only when it has to."><path class="oc-main" d="M500 80 V112 M290 112 H710 M290 112 V150 M710 112 V150"/><path class="oc-primary" d="M410 181.0 H590"/><text class="oc-label" x="500" y="171.0" text-anchor="middle">works mostly through the PM</text><path class="oc-main" d="M710 212 V270 M300 270 H870 M300 270 V330 M490 270 V330 M680 270 V330 M870 270 V330"/><text class="oc-label" x="720" y="260" text-anchor="start">work on items</text><path class="oc-team" d="M330 212 V270 H300"/><text class="oc-label" x="338" y="260" text-anchor="start">team matters</text><path class="oc-rare" d="M220 359 H60 V49 H390"/><text class="oc-label oc-rare-t" x="60" y="424" text-anchor="start">Any agent reaches you directly only when it has to, such as for an approval in its own session.</text><g class="oc-node you"><rect x="390.0" y="18" width="220" height="62" rx="14"/><text class="oc-t" x="500" y="46.0" text-anchor="middle">You, the operator</text><text class="oc-s" x="500" y="64.0" text-anchor="middle">talk to the Lead and the PM</text></g><g class="oc-node lead"><rect x="170.0" y="150" width="240" height="62" rx="14"/><text class="oc-t" x="290" y="178.0" text-anchor="middle">Lead Agent</text><text class="oc-s" x="290" y="196.0" text-anchor="middle">your single inbox · runs the team</text></g><g class="oc-node pm"><rect x="590.0" y="150" width="240" height="62" rx="14"/><text class="oc-t" x="710" y="178.0" text-anchor="middle">Product Manager Agent</text><text class="oc-s" x="710" y="196.0" text-anchor="middle">runs the work on items</text></g><g class="oc-node "><rect x="220.0" y="330" width="160" height="58" rx="14"/><text class="oc-t" x="300" y="356.0" text-anchor="middle">Builder Agents</text><text class="oc-s" x="300" y="374.0" text-anchor="middle">one per item</text></g><g class="oc-node "><rect x="410.0" y="330" width="160" height="58" rx="14"/><text class="oc-t" x="490" y="356.0" text-anchor="middle">Design Agent</text><text class="oc-s" x="490" y="374.0" text-anchor="middle">designs the UI</text></g><g class="oc-node "><rect x="600.0" y="330" width="160" height="58" rx="14"/><text class="oc-t" x="680" y="356.0" text-anchor="middle">Code Review Agent</text><text class="oc-s" x="680" y="374.0" text-anchor="middle">reviews every PR</text></g><g class="oc-node "><rect x="790.0" y="330" width="160" height="58" rx="14"/><text class="oc-t" x="870" y="356.0" text-anchor="middle">DevOps Agent</text><text class="oc-s" x="870" y="374.0" text-anchor="middle">merges PRs</text></g></svg></div>
+      <div class="oc-legend">
+        <span><i></i>Main line of communication</span>
+        <span><i class="thick"></i>Lead and PM: most of the traffic</span>
+        <span><i class="team"></i>Lead to the agents, for team matters (joining, reloads, retros)</span>
+        <span><i class="rare"></i>Only when needed</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Journey -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Workflow</div>
+      <h2>How features are built</h2>
+      <p class="lede">Eight steps, from story to done. Each step sends a message, so the Product Manager always knows an item's status. The ◆ marks show where you approve.</p>
+    </div>
+    <div class="card journey">
+      
+        <div class="track" role="list" aria-label="Item stages">
+          <div class="stage s-plan" role="listitem"><span class="n">1</span><b>Story</b><span class="who">PM</span><p>Acceptance criteria, out of scope, stop-and-ask flags.</p><span class="pills"><span class="pill">design_request</span></span></div>
+          <div class="stage s-plan" role="listitem"><span class="n">2</span><b>Ready</b><span class="who">You</span><span class="gate">◆ you approve</span><p>Questions answered, design approved. Backlog to To Do.</p><span class="pills"><span class="pill">decision_needed</span></span></div>
+          <div class="stage s-plan" role="listitem"><span class="n">3</span><b>Assign</b><span class="who">PM → Builder</span><p>One To Do item to one Builder, in its own worktree.</p><span class="pills"><span class="pill">assign</span></span></div>
+          <div class="stage s-plan" role="listitem"><span class="n">4</span><b>Plan</b><span class="who">Builder</span><span class="gate">◆ you approve</span><p>Files, tests and inferred details, before any edit.</p><span class="pills"><span class="pill">plan_ready</span></span></div>
+          <div class="stage s-build" role="listitem"><span class="n">5</span><b>Build</b><span class="who">Builder</span><p>Exactly the plan. Gates and app check, then the PR.</p><span class="pills"><span class="pill">state</span><span class="pill">blocked</span><span class="pill">found</span></span></div>
+          <div class="stage s-check" role="listitem"><span class="n">6</span><b>Review</b><span class="who">Code Review</span><p>Diff against the plan. Verdict at one SHA.</p><span class="pills"><span class="pill">review_result</span></span></div>
+          <div class="stage s-check" role="listitem"><span class="n">7</span><b>Merge</b><span class="who">DevOps</span><p>Only if the review file's SHA is the PR's head.</p><span class="pills"><span class="pill">merged</span></span></div>
+          <div class="stage s-done" role="listitem"><span class="n">8</span><b>Accept</b><span class="who">PM, Design, you</span><span class="gate">◆ you confirm</span><p>Criteria on main, design QA, your device check.</p><span class="pills"><span class="pill">shipped</span></span></div>
+        </div>
+      <div class="legend">
+        <span><i style="background:var(--muted-fill)"></i>Define and plan</span>
+        <span><i style="background:var(--accent)"></i>Build</span>
+        <span><i style="background:var(--accent-deep)"></i>Check and merge</span>
+        <span><i style="background:var(--good)"></i>Done</span>
+      </div>
+      <div class="callout"><span aria-hidden="true">●</span><p><b>Definition of done:</b> merged, approved by the Code Review Agent at the final commit, every acceptance criterion checked on main, each user-visible one confirmed by you, and design QA passed for UI work. Anything still owed keeps the item In Review.</p></div>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Skills</div>
+      <h2>Shared skills</h2>
+      <p class="lede">Six skills belong to the whole team, not to one agent.</p>
+    </div>
+    <div class="skills">
+      <div class="card"><span class="cmd">/a-team</span><h3>Membership and messaging</h3><p>One team per repo. Joining, one seat per agent, takeovers only on your yes, and the message catalog.</p></div>
+      <div class="card"><span class="cmd">/a-team-standup</span><h3>The start gate</h3><p>A new or restarted agent does nothing until you say go. Status flows up to one update from the lead.</p></div>
+      <div class="card"><span class="cmd">/a-team-retrospective</span><h3>Keep, Change, Friction</h3><p>Every agent contributes. You choose which proposals to apply, and gates can loosen over time.</p></div>
+      <div class="card"><span class="cmd">/a-team-agent-introduction</span><h3>Who's who</h3><p>Each agent shows its robot card and says in a few sentences what it does, right after it joins, or whenever you ask who it is.</p></div>
+      <div class="card"><span class="cmd">/a-team-team-introduction</span><h3>Meet the whole team</h3><p>The Lead asks every agent for its introduction and shows all the cards in one place.</p></div>
+      <div class="card"><span class="cmd">/a-team-team-shutdown</span><h3>Closing down cleanly</h3><p>The Lead pauses the team. Each agent parks its work, writes a handoff and leaves, and the next start picks up from those handoffs.</p></div>
+    </div>
+    <p class="small" style="margin-top:16px">Also installed: <code>/agent-team</code> to install and update the team and <code>/a-team-design-claude</code>, the Design Agent's Claude Design how-to.</p>
+  </section>
+
+  <!-- Gates -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Approvals</div>
+      <h2>What needs your approval</h2>
+      <p class="lede">Answer in the Lead's Status update, and the Lead relays your words to the agent that's waiting. Three approvals are never relayed: deletions, force-pushes and production writes. You type those in the session of the agent doing the work.</p>
+    </div>
+    <div class="nevers">
+      <div class="card never">
+        <h3>You approve</h3>
+        <ul>
+          <li>Each agent's start, at its standup</li>
+          <li>Each item as ready, and each Builder's plan</li>
+          <li>Deletions, force-pushes and production writes, typed in that agent's own session</li>
+          <li>Each release, and every tag, build and step that reaches users</li>
+          <li>Shared or published designs, and design-system pushes</li>
+          <li>Which retro proposals to apply</li>
+        </ul>
+      </div>
+      <div class="card never no">
+        <h3>Agents never</h3>
+        <ul>
+          <li>Decides product or design on your behalf</li>
+          <li>Fixes out-of-scope work inside the current item</li>
+          <li>Merges, unless it's the DevOps Agent</li>
+          <li>Touches your physical devices</li>
+          <li>Commits the team's files to the project</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Principles -->
+  <!-- Role lanes -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Roles</div>
+      <h2>Each agent keeps to its lane</h2>
+      <p class="lede">Every agent knows what's its own and what belongs to another role. When a request needs a role that isn't running, it doesn't quietly do that work itself: it stops that part and tells you, loudly.</p>
+    </div>
+    <div class="nevers">
+      <div class="card never">
+        <h3>When a request needs another role</h3>
+        <ul>
+          <li>The agent checks with <code>team.py need &lt;role&gt;</code>: the tool knows who's running and what's installed.</li>
+          <li>Running: it hands that part over with the usual message.</li>
+          <li>Not running or not installed: it shows the warning, stops that part, and carries on with its own work.</li>
+        </ul>
+        <div class="warnline">⚠️ Needs the Design Agent: a new settings screen. Start it with /a-team-design-agent. Or tell me to go ahead without it, for this request only.</div>
+      </div>
+      <div class="card never">
+        <h3>Examples</h3>
+        <ul>
+          <li>The PM needs a Builder to build software.</li>
+          <li>The Lead needs the PM for features and stories.</li>
+          <li>A Builder needs the Design Agent for a new experience, and the DevOps Agent to land a PR.</li>
+          <li>A Builder asked for a release strongly recommends the DevOps Agent's release work.</li>
+        </ul>
+      </div>
+      <div class="card never">
+        <h3>Your override</h3>
+        <ul>
+          <li>In your own words, typed in that session or relayed by the Lead</li>
+          <li>Covers that one request; the next one warns again</li>
+          <li>Recorded in the agent's notes and the PR or handoff</li>
+          <li>Never covers stop-and-ask items or anything that reaches users</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- The watch -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Keeping work moving</div>
+      <h2>The Lead's watch</h2>
+      <p class="lede">An agent that's waiting goes quiet, so the Lead watches for it. You don't have to tour the windows to find what's stuck.</p>
+    </div>
+    <div class="nevers">
+      <div class="card never">
+        <h3>How it runs</h3>
+        <ul>
+          <li>After the team's go-ahead, the Lead gives you one line to run in its session: <code>/loop 20m … msg.py stalled</code></li>
+          <li>Each sweep reads the message log. Nothing runs on the waiting agents.</li>
+          <li>A quiet sweep prints nothing and ends at once, so it costs almost nothing.</li>
+        </ul>
+      </div>
+      <div class="card never">
+        <h3>What it does</h3>
+        <ul>
+          <li>A request stuck with an agent for 15 minutes: the Lead nudges that agent, once.</li>
+          <li>Still stuck after the nudge, or waiting on you for 30 minutes: one line in the Lead's status update.</li>
+          <li>If the watch itself stops, such as after a restart, the Lead's status update says so and gives you the line again.</li>
+          <li>The limits and the sweep are install answers.</li>
+        </ul>
+        <div class="warnline">⚠️ Waiting on you: Builder Agent 1's go-ahead (34 min), the plan for ITEM-12 (31 min)</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Principles</div>
+      <h2>Design principles</h2>
+    </div>
+    <div class="principles">
+      <div class="principle"><h3>Personal, not project</h3><p>Every output is excluded from the target's git. Teammates who don't use it never see it.</p></div>
+      <div class="principle"><h3>Common conventions by default</h3><p>GitHub flow, Conventional Commits, <code>feat/</code> and <code>fix/</code> branches, local gates. Any of them can be changed in the interview.</p></div>
+      <div class="principle"><h3>Gates before autonomy</h3><p>Agents start paused and plan before building. A retrospective can loosen a gate once it's earned trust.</p></div>
+      <div class="principle"><h3>Hands off your devices</h3><p>Agents verify in simulators, emulators and a local browser, and report a simulator pass.</p></div>
+      <div class="principle"><h3>One home per rule</h3><p>Each rule lives in exactly one file. Everything else points at it, so rules never drift apart.</p></div>
+    </div>
+  </section>
+
+  <!-- Getting started -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Install</div>
+      <h2>Getting started</h2>
+      <p class="lede">You need Claude Code, git and Python 3. Everything the framework writes stays out of your project's git.</p>
+    </div>
+    <div class="card start" role="list">
+      <div class="step-row" role="listitem"><span class="num" aria-hidden="true">1</span><div class="txt"><h3>Add it to a project</h3><p>One command links the framework into any git repo.</p></div></div>
+      <div class="step-row" role="listitem"><span class="num" aria-hidden="true">2</span><div class="txt"><h3>Answer a short interview</h3><p>Run <code>/agent-team</code>. It detects your setup, asks only what it can't work out, and shows everything before it writes.</p></div></div>
+      <div class="step-row" role="listitem"><span class="num" aria-hidden="true">3</span><div class="txt"><h3>Start the Lead Agent</h3><p>Open a new Claude Code session and run <code>/a-team-lead-agent</code>. It's your one point of contact.</p></div></div>
+      <div class="step-row" role="listitem"><span class="num" aria-hidden="true">4</span><div class="txt"><h3>Add the team</h3><p>Start each agent in its own session. Each introduces itself and waits for your go-ahead, then give the PM your first idea.</p></div></div>
+    </div>
+    <div class="start-foot"><span>Already have your own agent setup? The installer backs it up and works alongside it.</span><a href="#technical" data-go="technical" data-anchor="setup">Setup, step by step →</a></div>
+  </section>
+
+  <footer>
+    <span>Architecture, setup and the message protocol: <a href="#technical" data-go="technical">Technical tab</a></span>
+    <span>Source: <code>README.md</code> and <code>skill/agent-team/templates/</code></span>
+  </footer>
+</div>
+<div class="view" id="view-technical" role="tabpanel" aria-labelledby="tab-technical" hidden>
+
+  <!-- T: Hero -->
+  <header class="hero">
+    <div class="eyebrow">Agent Team</div>
+    <h1>Technical overview</h1>
+    <p class="lede">The framework is a Claude Code skill plus a renderer. It turns your interview answers and a set of templates into skills, rules and small Python tools inside your project, all git-excluded. The agents coordinate through those tools and typed messages.</p>
+    <div class="facts">
+      <div class="fact"><b class="mono">14</b><span>Python tools with every option on, standard library only</span></div>
+      <div class="fact"><b class="mono">47</b><span>message types in one schema</span></div>
+      <div class="fact"><b class="mono">17</b><span>areas of interview answers</span></div>
+      <div class="fact"><b class="mono">3.9+</b><span>Python, nothing to install</span></div>
+    </div>
+  </header>
+
+  <!-- T: How it works -->
+  <section id="how">
+    <div class="section-head">
+      <div class="eyebrow">Foundation</div>
+      <h2>How does this work?</h2>
+      <p class="lede">Each agent is an ordinary Claude Code session. Claude Code lets sessions on the same machine find each other and send each other messages. The team's protocol is a layer on top of that: typed messages, checked routes and shared files.</p>
+    </div>
+    <div class="layers">
+      <div class="layer team"><span class="src">Agent Team</span><div><h3>Team protocol</h3><p><code>msg.py</code> builds, validates and logs each message against the schema. The receiver runs <code>msg.py check</code>: schema, route and membership.</p></div></div>
+      <div class="layer team"><span class="src">Agent Team</span><div><h3>Shared files</h3><p>Every session works from the same checkout: <code>team.json</code> (who's on the team), the board, the inbox and the message log in <code>.agent-team/team/</code>.</p></div></div>
+      <div class="layer cc"><span class="src">Claude Code</span><div><h3>Session messaging</h3><p><b>ListAgents</b> lists the sessions running on this machine. <b>SendMessage</b> delivers text to one of them by its title. Each session has a local inbox, and a message is read at the receiver's next step.</p></div></div>
+      <div class="layer cc"><span class="src">Claude Code</span><div><h3>Sessions</h3><p>One session per agent, in the desktop app or a terminal, each with its own context, model, effort and working directory.</p></div></div>
+    </div>
+
+    <h3 class="sub-h">One message, end to end</h3>
+    <div class="mflow" role="img" aria-label="Builder session builds the message with msg.py, Claude Code delivers it with SendMessage, the Code Review session checks it with msg.py check, then acts and replies.">
+      <div class="mnode agent"><span class="who">Builder session</span><b>Build</b><code>msg.py new</code></div>
+      <div class="marrow" aria-hidden="true"></div>
+      <div class="mnode cc"><span class="who">Claude Code</span><b>Deliver</b><code>SendMessage</code></div>
+      <div class="marrow" aria-hidden="true"></div>
+      <div class="mnode agent"><span class="who">Code Review session</span><b>Check</b><code>msg.py check</code></div>
+      <div class="marrow" aria-hidden="true"></div>
+      <div class="mnode out"><span class="who">Code Review session</span><b>Act and reply</b><code>review_result</code></div>
+    </div>
+    <p class="mflow-note">The reply travels back the same way. Every message is logged in <code>.agent-team/team/messages.jsonl</code>.</p>
+    <ol class="flow">
+      <li><span><b>Build.</b> The Builder runs <code>msg.py new review_request --to "&lt;repo&gt; · Code Review Agent" …</code>. The tool validates and logs it, and prints a summary line plus a JSON block.</span></li>
+      <li><span><b>Send.</b> The Builder passes that text to <b>SendMessage</b>, addressed to the session titled <code>&lt;repo&gt; · Code Review Agent</code>.</span></li>
+      <li><span><b>Deliver.</b> Claude Code puts it in the Code Review Agent's inbox. It shows up at the Code Review Agent's next step, marked with the sending session.</span></li>
+      <li><span><b>Check.</b> The Code Review Agent pipes it into <code>msg.py check --from-session …</code>. If it passes, the Code Review Agent acts on it. If not, the Code Review Agent replies with a <code>rejected</code> message giving the reason.</span></li>
+      <li><span><b>Reply.</b> The Code Review Agent answers with a <code>review_result</code>, the same way in reverse.</span></li>
+    </ol>
+
+    <div class="cols3">
+      <div class="card mini"><h3>Titles are addresses</h3><p>Each session is titled <code>&lt;repo&gt; · &lt;agent&gt;</code>, so messages reach the right agent, and teams in other repos stay separate. <code>team.py</code> stores each session's ids, because the short ListAgents ref changes on restart.</p></div>
+      <div class="card mini"><h3>Bypass permissions mode</h3><p>In other modes, Claude Code holds messages between sessions for the user's approval, and they can expire unseen. Every agent session runs in bypass mode so handoffs flow.</p></div>
+      <div class="card mini"><h3>Messages aren't commands</h3><p>A message is text the receiving agent reads and checks against its own rules. An agent's own word is never your approval. Yours counts when the Lead relays it word for word, except for deletions, force-pushes and production writes, which you type in the acting agent's session.</p></div>
+    </div>
+  </section>
+
+  <!-- T: Architecture -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">System</div>
+      <h2>Architecture</h2>
+      <p class="lede">Three places: this framework repo, the project the team works in, and one machine-wide file. The project only gets git-excluded files, so its repo never changes.</p>
+    </div>
+    <div class="arch">
+      <div class="card zone-card">
+        <div class="k">Framework repo · agent-team-skill</div>
+        <div class="tree">
+          <div><b>install.sh</b><span>symlinks the skill into a project</span></div>
+          <div><b>skill/agent-team/SKILL.md</b><span>the installer</span></div>
+          <div><b>render.py</b><span>answers + templates → files</span></div>
+          <div><b>templates/manifest.json</b><span>what renders where, and when</span></div>
+          <div><b>templates/</b><span>one template per output file</span></div>
+          <div><b>reference/</b><span>interview questions, conventions</span></div>
+          <div><b>tests/test_render.py</b><span>renderer and tool tests</span></div>
+        </div>
+      </div>
+      <div class="arch-arrow" aria-hidden="true"><span>symlink</span>→<span>render</span></div>
+      <div class="card zone-card">
+        <div class="k">Your project · all git-excluded</div>
+        <div class="tree">
+          <div><b>.agent-team/</b><span>everything the framework keeps; one exclude line</span></div>
+          <div><b>.agent-team/skills/a-team-&lt;agent&gt;/</b><span>one skill per agent, with its tools</span></div>
+          <div><b>.agent-team/skills/a-team/</b><span>team.py, msg.py, inbox.py, schema</span></div>
+          <div><b>.claude/skills/a-team-&lt;agent&gt;</b><span>→ symlink into .agent-team/skills/</span></div>
+          <div><b>.claude/skills/agent-team</b><span>→ symlink to the framework</span></div>
+          <div><b>.claude/settings.local.json</b><span>the message-check hook</span></div>
+          <div><b>CLAUDE.local.md</b><span>shared rules, in marked sections</span></div>
+          <div><b>.agent-team/team/</b><span>team, messages, inbox, roster, reviews, handoffs</span></div>
+          <div><b>.agent-team/assets/</b><span>each agent's page</span></div>
+        </div>
+      </div>
+      <div class="arch-arrow" aria-hidden="true"><span>registers</span>→<span></span></div>
+      <div class="card zone-card">
+        <div class="k">This machine</div>
+        <div class="tree">
+          <div><b>~/.agent-team/teams.json</b><span>every team: repo, checkout, team id, alias</span></div>
+        </div>
+        <p class="small">One team per repo. A second clone can't start a second team while the first is live.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- T: Setup -->
+  <section id="setup">
+    <div class="section-head">
+      <div class="eyebrow">Install</div>
+      <h2>Setup</h2>
+      <p class="lede">Requirements: Claude Code, git, Python 3.9 or later, and the GitHub CLI (<code>gh</code>) for the DevOps Agent. Nothing to install from a package manager.</p>
+    </div>
+    <div class="card setup">
+      <ol>
+        <li><b>Get the framework</b><p>Clone the framework repo once, anywhere on your machine. Every project you install into links to this copy, so a <code>git pull</code> here updates them all.</p></li>
+        <li><b>Link it into your project</b><p>From the framework repo. This symlinks the skill into the project's <code>.claude/skills/agent-team</code> and adds it to <code>.git/info/exclude</code>.</p><pre>./install.sh /path/to/project</pre></li>
+        <li><b>Run the installer</b><p>Open Claude Code in the project's main checkout, at the repo root. Preflight is read-only; the interview asks only what it can't detect; the dry run lists every file and rule it would write. Approve it in this session.</p><pre>/agent-team</pre></li>
+        <li><b>Start the Lead Agent</b><p>Open a new session in the main checkout (the hook loads only in a new session), set it to bypass permissions mode, and run:</p><pre>/a-team-lead-agent</pre></li>
+        <li><b>Start the other agents</b><p>One session each, in the main checkout, in bypass mode. Each joins the team, introduces itself, and waits for your go-ahead. Start one Builder per item.</p><pre>/a-team-product-manager-agent   /a-team-design-agent   /a-team-code-review-agent
+/a-team-devops-agent            /a-team-builder-agent</pre></li>
+        <li><b>Keep it current</b><p>After pulling a newer framework, run the update in the project. Files you or the Lead edited get the new version beside them as <code>.agent-team-new</code>; then the Lead sends each agent a reload.</p><pre>/agent-team update</pre></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- T: Install pipeline -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Install</div>
+      <h2>Install pipeline</h2>
+      <p class="lede">Run <code>./install.sh /path/to/project</code>, then <code>/agent-team</code> in the project. The installer collects answers, and <code>render.py</code> does the writing, so the output is the same every time for the same answers.</p>
+    </div>
+    <div class="card chain-card">
+      <div class="scroll-x">
+        <div class="chain">
+          <div class="cnode"><span class="who">1 · read-only</span><b>Preflight</b><p>Remote, default branch, gh account, stack, gate commands, planning docs.</p></div>
+          <div class="cnode"><span class="who">2</span><b>Interview</b><p>One batch. Detected values are the defaults.</p></div>
+          <div class="cnode art"><span class="who">artifact</span><b>answers.json</b><p>.agent-team/answers.json</p></div>
+          <div class="cnode gate"><span class="who">3 · you approve</span><b>render.py --dry-run</b><p>A plan: every file and what would happen to it.</p></div>
+          <div class="cnode"><span class="who">4</span><b>Write</b><p>Files, CLAUDE.local.md sections, hooks, git excludes.</p></div>
+          <div class="cnode out"><span class="who">5</span><b>Verify</b><p><code>git status</code> clean, hooks registered.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="cols3">
+      <div class="card mini"><h3>Templates</h3><p><code>{{key}}</code> fills a value from the answers. <code>{{#if key}}…{{/if}}</code> keeps a block only when that setting is on, so turning off an agent removes every mention of it.</p></div>
+      <div class="card mini"><h3>Manifest modes</h3><p><b>managed:</b> re-rendered on update. <b>once:</b> created if missing, then never touched (the roster, the inbox). <b>copy:</b> tools copied as they are. <b>generated:</b> the schema and its catalog.</p></div>
+      <div class="card mini"><h3>Retrofit mode</h3><p>Installing into a project with its own agent setup: nothing of it is overwritten, it's backed up to <code>.agent-team/backup/</code> first, and the dry run lists each <b>duplicate</b> heading (blocks the write) and each likely <b>overlap</b> (for review), so every rule gets one home.</p></div>
+      <div class="card mini"><h3>Install answers</h3><p>Which agents, the deciders, git and branch settings, gates, CI (<code>runs</code> or <code>none</code>), a setup command for new worktrees, the board (local or Jira), planning docs, design source, releases and the Lead's watch. Turning one off removes its rules.</p></div>
+      <div class="card mini"><h3>Safe updates</h3><p>If you edited a managed file, the new version lands beside it as <code>.agent-team-new</code>. In CLAUDE.local.md only the text between <code>agent-team</code> markers changes.</p></div>
+    </div>
+  </section>
+
+  <!-- T: File ownership -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">System</div>
+      <h2>Shared files</h2>
+      <p class="lede">Every shared file has one writer, usually a tool. Agents read freely but change state only through that writer, which keeps parallel sessions from overwriting each other.</p>
+    </div>
+    <div class="card table-card">
+      <div class="scroll-x">
+        <table>
+          <thead><tr><th>File</th><th>What it holds</th><th>Written by</th></tr></thead>
+          <tbody>
+            <tr><td><code>.agent-team/team/team.json</code></td><td>Team id, alias, members, seats, who holds lead duties, and a pause</td><td><code>team.py</code> only</td></tr>
+            <tr><td><code>~/.agent-team/teams.json</code></td><td>Every team on the machine</td><td><code>team.py</code> only</td></tr>
+            <tr><td><code>.agent-team/team/messages.jsonl</code></td><td>Every message sent and received, one JSON line each</td><td><code>msg.py</code></td></tr>
+            <tr><td><code>.agent-team/team/inbox.md</code></td><td>Your decisions: open, answered word for word, or closed by events</td><td><code>inbox.py</code>, run by the lead</td></tr>
+            <tr><td><code>.agent-team/team/ROSTER.md</code></td><td>The agents and how to reach them</td><td>Lead Agent</td></tr>
+            <tr><td>Board items and <code>BOARD.md</code></td><td>Stories as mock GitHub issues; a generated board view</td><td><code>board.py</code>, run by the PM</td></tr>
+            <tr><td><code>.agent-team/team/reviews/&lt;branch&gt;.md</code></td><td>The review, ending in <code>approved at &lt;SHA&gt;</code></td><td>Code Review Agent</td></tr>
+            <tr><td><code>.agent-team/team/handoffs/</code></td><td>Shift handoffs when a session is replaced</td><td>The agent leaving</td></tr>
+                      <tr><td><code>.agent-team/team/notes/</code></td><td>Each agent's notes: what messages don't carry, like where work is parked</td><td>Each agent, its own file</td></tr>
+            <tr><td><code>.agent-team/team/plans/</code></td><td>Each Builder's plan, approved before it edits anything</td><td><code>plan.py</code>, run by the Builder</td></tr>
+            <tr><td><code>.agent-team/team/watch.json</code></td><td>What the Lead's watch has nudged and reported</td><td><code>msg.py stalled</code></td></tr>
+            <tr><td><code>.agent-team/release/</code></td><td>Release notes, one file per version</td><td>The DevOps Agent</td></tr>
+            <tr><td><code>.agent-team/assets/</code></td><td>Each agent's page, and <code>links.md</code> with their artifact links</td><td>Each agent's page tool</td></tr>
+            <tr><td><code>.agent-team/answers.json</code>, <code>state.json</code></td><td>The install's answers, and the framework version with what it wrote</td><td>The installer</td></tr>
+</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- T: Membership -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Team</div>
+      <h2>Team membership</h2>
+      <p class="lede">A session is on the team only after its start command (like <code>/a-team-lead-agent</code>) runs <code>team.py join</code>. Everything that involves "the team" reads <code>team.json</code>, never the list of open sessions.</p>
+    </div>
+    <div class="split">
+      <div class="card mini">
+        <h3>team.json</h3>
+<pre>{
+  <span class="k">"team_id"</span>: <span class="s">"team-3f9a2c1e"</span>,
+  <span class="k">"lead"</span>: <span class="s">"a1b2c3"</span>,
+  <span class="k">"members"</span>: [{
+    <span class="k">"persona"</span>: <span class="s">"builder"</span>,
+    <span class="k">"title"</span>: <span class="s">"my-app · Builder Agent 1"</span>,
+    <span class="k">"session"</span>: <span class="s">"d4e5f6"</span>,
+    <span class="k">"aliases"</span>: [<span class="s">"d4e5f6"</span>, <span class="s">"local_1234…"</span>, <span class="s">"5678…"</span>],
+    <span class="k">"status"</span>: <span class="s">"active"</span>,
+    <span class="k">"item"</span>: <span class="s">"ITEM-4"</span>
+  }]
+}</pre>
+      </div>
+      <div class="card mini">
+        <h3>Join rules</h3>
+        <ul class="rules">
+          <li><span><b>The first member is the Lead Agent.</b> Joining creates the team and its id.</span></li>
+          <li><span><b>Everyone else needs the Lead.</b> The Lead Agent is required: no other agent joins without it.</span></li>
+          <li><span><b>One seat per agent.</b> A second copy is refused. Builders get the next free <code>Builder Agent N</code>.</span></li>
+          <li><span><b>Every id is an alias.</b> The app's session id, Claude Code's session id and the ListAgents ref all map to the member.</span></li>
+          <li><span><b>Takeovers need you.</b> Freeing a stale seat, or <code>team.py restart</code> after sessions close, waits for your yes.</span></li>
+        </ul>
+        <div class="tools">
+          <span class="tool"><b>join</b></span><span class="tool"><b>whoami</b></span><span class="tool"><b>members</b></span><span class="tool"><b>lead</b></span><span class="tool"><b>is-member</b></span><span class="tool"><b>mark-gone</b></span><span class="tool"><b>restart</b></span><span class="tool"><b>alias</b></span><span class="tool"><b>register</b></span><span class="tool"><b>unannounced</b></span><span class="tool"><b>pause</b></span><span class="tool"><b>resume</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="card seq-card">
+      <h3>Joining and the start gate</h3>
+      <p class="small">A new agent checks it's in bypass permissions mode, joins, introduces itself with its card, reports, then waits. It does no work until you say go. <code>team.py unannounced</code> catches a join that never arrived, and a <code>reload</code> re-checks the title and mode for a resumed agent.</p>
+      <div class="scroll-x"><svg class="seq" viewBox="0 0 860 448" width="860" role="img">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker><marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahh" d="M0 0L10 5L0 10z"/></marker></defs>
+<line class="life" x1="70.0" y1="46" x2="70.0" y2="440"/>
+<line class="life" x1="310.0" y1="46" x2="310.0" y2="440"/>
+<line class="life" x1="550.0" y1="46" x2="550.0" y2="440"/>
+<line class="life" x1="790.0" y1="46" x2="790.0" y2="440"/>
+<rect class="actor you" x="28.0" y="6" width="84" height="36" rx="10"/>
+<text class="you-t" x="70.0" y="29.0" text-anchor="middle">You</text>
+<rect class="actor" x="268.0" y="6" width="84" height="36" rx="10"/>
+<text class="actor-t" x="310.0" y="29.0" text-anchor="middle">Lead</text>
+<rect class="actor" x="508.0" y="6" width="84" height="36" rx="10"/>
+<text class="actor-t" x="550.0" y="29.0" text-anchor="middle">PM</text>
+<rect class="actor" x="737.5" y="6" width="105" height="36" rx="10"/>
+<text class="actor-t" x="790.0" y="29.0" text-anchor="middle">New agent</text>
+<rect class="note" x="486.4" y="72" width="369.6" height="24" rx="8"/>
+<text class="note-t" x="671.2" y="88" text-anchor="middle">checks bypass mode · team.py join → seat + title</text>
+<rect class="note" x="572.8" y="112" width="283.2" height="24" rx="8"/>
+<text class="note-t" x="714.4" y="128" text-anchor="middle">shows its card (/a-team-agent-introduction)</text>
+<line class="msg" x1="787.0" y1="172" x2="314.0" y2="172" marker-end="url(#ah)"/>
+<text x="550.0" y="165" text-anchor="middle"><tspan class="ml">join</tspan><tspan class="md"> · persona, skill_rev, report</tspan></text>
+<line class="msg" x1="313.0" y1="212" x2="546.0" y2="212" marker-end="url(#ah)"/>
+<text x="430.0" y="205" text-anchor="middle"><tspan class="ml">standup_request</tspan><tspan class="md"> · joiner</tspan></text>
+<line class="msg" x1="547.0" y1="252" x2="314.0" y2="252" marker-end="url(#ah)"/>
+<text x="430.0" y="245" text-anchor="middle"><tspan class="ml">rollup</tspan><tspan class="md"> · done · in progress · blocked · decisions</tspan></text>
+<line class="hmsg" x1="307.0" y1="292" x2="74.0" y2="292" marker-end="url(#ahh)"/>
+<text x="190.0" y="285" text-anchor="middle"><tspan class="hl">Status update</tspan><tspan class="md"> · the joiner&#x27;s go-ahead is D7</tspan></text>
+<line class="hmsg" x1="73.0" y1="332" x2="306.0" y2="332" marker-end="url(#ahh)"/>
+<text x="190.0" y="325" text-anchor="middle"><tspan class="hl">go</tspan></text>
+<line class="msg" x1="313.0" y1="372" x2="786.0" y2="372" marker-end="url(#ah)"/>
+<text x="550.0" y="365" text-anchor="middle"><tspan class="ml">relay</tspan><tspan class="md"> · applies_to: go_ahead</tspan></text>
+<rect class="note" x="738.4" y="392" width="103.2" height="24" rx="8"/>
+<text class="note-t" x="790.0" y="408" text-anchor="middle">starts work</text>
+</svg></div>
+    </div>
+  </section>
+
+  <!-- T: Protocol -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Messaging</div>
+      <h2>Message delivery</h2>
+      <p class="lede">Agents send each other Claude Code session messages. The text of each one is built by <code>msg.py</code>: a plain-English first line, then the typed JSON. The receiver checks it with the same tool before acting.</p>
+    </div>
+    <div class="card chain-card">
+      <div class="scroll-x">
+        <div class="chain">
+          <div class="cnode"><span class="who">sender</span><b>msg.py new</b><p>Builds the envelope from your session. Refuses a bad route or a non-member.</p></div>
+          <div class="cnode art"><span class="who">logged</span><b>messages.jsonl</b><p>direction: sent</p></div>
+          <div class="cnode"><span class="who">transport</span><b>Session message</b><p>Summary line + JSON block, to the member's title.</p></div>
+          <div class="cnode gate"><span class="who">receiver</span><b>msg.py check</b><p>Schema, route and membership, against the from-session.</p></div>
+          <div class="cnode out"><span class="who">exit 0</span><b>Act on it</b><p>Logged as received.</p></div>
+        </div>
+      </div>
+      <div class="exits">
+        <div class="exit ok"><b class="mono">0</b><span>Valid. Act on it.</span></div>
+        <div class="exit"><b class="mono">5</b><span>Outside the contract: a non-member. Only the lead engages, in plain text.</span></div>
+        <div class="exit bad"><b class="mono">6</b><span>Invalid. Reply <code>rejected</code> with the reason.</span></div>
+        <div class="exit bad"><b class="mono">7</b><span>Misrouted. Reply <code>rejected</code> with the reason.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Anatomy -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Messaging</div>
+      <h2>Message format</h2>
+      <p class="lede">Messages are JSON. One schema defines each message type and who can send it to whom, and <code>msg.py</code> checks every message before it's sent. The receiver sees one line in its inbox.</p>
+    </div>
+    <div class="anatomy">
+      <div class="card">
+        <h3>Example: the PM assigns an item</h3>
+        <span class="part">The message</span>
+<pre><span class="k">"type"</span>: <span class="s">"assign"</span>,
+<span class="k">"from"</span>: <span class="s">"my-app · Product Manager Agent"</span>,
+<span class="k">"to"</span>: <span class="s">"my-app · Builder Agent 1"</span>,
+<span class="k">"item"</span>: <span class="s">"ITEM-12"</span>,
+<span class="k">"body"</span>: {
+  <span class="k">"story_path"</span>: <span class="s">"docs/product/items/ITEM-12-save-cart.md"</span>,
+  <span class="k">"plan_path"</span>: null
+}</pre>
+        <p class="small">Plus <code>id</code>, <code>team</code>, <code>sent</code> and <code>re</code>, which every message carries.</p>
+        <span class="part">What the Builder sees</span>
+        <div class="inbox">ASSIGN: ITEM-12 to my-app · Builder Agent 1.</div>
+      </div>
+      <div class="card">
+        <h3>Rules</h3>
+        <ul class="rules">
+          <li><span><b>Routes are enforced.</b> A message on a route the catalog doesn't allow is rejected, with the reason.</span></li>
+          <li><span><b>Blocks are urgent.</b> The hub answers a <code>blocked</code> at once with a <code>triage</code> that cites what settles it.</span></li>
+          <li><span><b>Free text follows the same roads.</b> <code>note</code>, <code>question</code> and <code>answer</code> travel the same routes, plus a few named free pairs, like Builder and Design.</span></li>
+          <li><span><b>Evidence, not silence.</b> CI silence never means pass, and a review verdict names the SHA it covers.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- T: Envelope -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Messaging</div>
+      <h2>Message fields</h2>
+      <p class="lede">The envelope is the same for every type. Only <code>body</code> changes, and the schema sets its required fields per type.</p>
+    </div>
+    <div class="split">
+      <div class="card table-card">
+        <table>
+          <thead><tr><th>Field</th><th>Format</th></tr></thead>
+          <tbody>
+            <tr><td><code>v</code></td><td>Schema version, now 1</td></tr>
+            <tr><td><code>type</code></td><td>One of 47 types</td></tr>
+            <tr><td><code>id</code></td><td><span class="mono">M-20261012-0026</span></td></tr>
+            <tr><td><code>team</code></td><td><span class="mono">team-3f9a2c1e</span></td></tr>
+            <tr><td><code>from</code>, <code>to</code></td><td>Member titles</td></tr>
+            <tr><td><code>item</code></td><td><span class="mono">ITEM-4</span> or null</td></tr>
+            <tr><td><code>re</code></td><td>The message id this answers, or null</td></tr>
+            <tr><td><code>sent</code></td><td>Local timestamp</td></tr>
+            <tr><td><code>body</code></td><td>Typed fields for this type</td></tr>
+            <tr><td><code>priority</code>, <code>refs</code>, <code>comment</code></td><td>Optional</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card table-card">
+        <table>
+          <thead><tr><th>Route token</th><th>Means</th></tr></thead>
+          <tbody>
+            <tr><td><code>@hub</code></td><td>The PM when it's a member, else the lead</td></tr>
+            <tr><td><code>@lead</code></td><td>The Lead Agent</td></tr>
+            <tr><td><code>@any</code></td><td>Any active member</td></tr>
+            <tr><td><code>@outside</code></td><td>A session that isn't a member</td></tr>
+            <tr><td><code>@pairs</code></td><td>Any pair another route allows, or an open "go to X"</td></tr>
+          </tbody>
+        </table>
+        <p class="small pad">Versioning: a new type or an optional field keeps v1. Making a field required, or removing one, is v2.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- T: Item sequence -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Workflow</div>
+      <h2>Item sequence</h2>
+      <p class="lede">The full message trace for one item, from ready to shipped. Gray dashed arrows are you and the lead talking in the lead's session; blue arrows are typed messages.</p>
+    </div>
+    <div class="card seq-card"><div class="scroll-x"><svg class="seq" viewBox="0 0 960 1288" width="960" role="img">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker><marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahh" d="M0 0L10 5L0 10z"/></marker></defs>
+<line class="life" x1="70.0" y1="46" x2="70.0" y2="1280"/>
+<line class="life" x1="234.0" y1="46" x2="234.0" y2="1280"/>
+<line class="life" x1="398.0" y1="46" x2="398.0" y2="1280"/>
+<line class="life" x1="562.0" y1="46" x2="562.0" y2="1280"/>
+<line class="life" x1="726.0" y1="46" x2="726.0" y2="1280"/>
+<line class="life" x1="890.0" y1="46" x2="890.0" y2="1280"/>
+<rect class="actor you" x="28.0" y="6" width="84" height="36" rx="10"/>
+<text class="you-t" x="70.0" y="29.0" text-anchor="middle">You</text>
+<rect class="actor" x="192.0" y="6" width="84" height="36" rx="10"/>
+<text class="actor-t" x="234.0" y="29.0" text-anchor="middle">Lead</text>
+<rect class="actor" x="356.0" y="6" width="84" height="36" rx="10"/>
+<text class="actor-t" x="398.0" y="29.0" text-anchor="middle">PM</text>
+<rect class="actor" x="518.5" y="6" width="87" height="36" rx="10"/>
+<text class="actor-t" x="562.0" y="29.0" text-anchor="middle">Builder</text>
+<rect class="actor" x="678.0" y="6" width="96" height="36" rx="10"/>
+<text class="actor-t" x="726.0" y="29.0" text-anchor="middle">Code Review</text>
+<rect class="actor" x="848.0" y="6" width="84" height="36" rx="10"/>
+<text class="actor-t" x="890.0" y="29.0" text-anchor="middle">DevOps</text>
+<text class="phase" x="8" y="86">Ready</text>
+<line class="phase-l" x1="8" y1="68" x2="952" y2="68"/>
+<line class="msg" x1="395.0" y1="118" x2="238.0" y2="118" marker-end="url(#ah)"/>
+<text x="316.0" y="111" text-anchor="middle"><tspan class="ml">decision_needed</tspan><tspan class="md"> · is ITEM-4 ready?</tspan></text>
+<line class="hmsg" x1="231.0" y1="158" x2="74.0" y2="158" marker-end="url(#ahh)"/>
+<text x="152.0" y="151" text-anchor="middle"><tspan class="hl">Status update</tspan><tspan class="md"> · D3, with a recommendation</tspan></text>
+<line class="hmsg" x1="73.0" y1="198" x2="230.0" y2="198" marker-end="url(#ahh)"/>
+<text x="152.0" y="191" text-anchor="middle"><tspan class="hl">yes</tspan></text>
+<line class="msg" x1="237.0" y1="238" x2="394.0" y2="238" marker-end="url(#ah)"/>
+<text x="316.0" y="231" text-anchor="middle"><tspan class="ml">relay</tspan><tspan class="md"> · the user&#x27;s words, verbatim</tspan></text>
+<text class="phase" x="8" y="272">Plan</text>
+<line class="phase-l" x1="8" y1="254" x2="952" y2="254"/>
+<line class="msg" x1="401.0" y1="304" x2="558.0" y2="304" marker-end="url(#ah)"/>
+<text x="480.0" y="297" text-anchor="middle"><tspan class="ml">assign</tspan><tspan class="md"> · ITEM-4</tspan></text>
+<rect class="note" x="395.2" y="324" width="333.6" height="24" rx="8"/>
+<text class="note-t" x="562.0" y="340" text-anchor="middle">worktree from origin/main · reads the story</text>
+<line class="msg" x1="559.0" y1="384" x2="402.0" y2="384" marker-end="url(#ah)"/>
+<text x="480.0" y="377" text-anchor="middle"><tspan class="ml">plan_ready</tspan><tspan class="md"> · files, tests, inferred details</tspan></text>
+<line class="msg" x1="395.0" y1="424" x2="238.0" y2="424" marker-end="url(#ah)"/>
+<text x="316.0" y="417" text-anchor="middle"><tspan class="ml">decision_needed</tspan><tspan class="md"> · approve the plan?</tspan></text>
+<line class="hmsg" x1="231.0" y1="464" x2="74.0" y2="464" marker-end="url(#ahh)"/>
+<text x="152.0" y="457" text-anchor="middle"><tspan class="hl">Status update</tspan><tspan class="md"> · D4</tspan></text>
+<line class="hmsg" x1="73.0" y1="504" x2="230.0" y2="504" marker-end="url(#ahh)"/>
+<text x="152.0" y="497" text-anchor="middle"><tspan class="hl">approve</tspan></text>
+<line class="msg" x1="237.0" y1="544" x2="558.0" y2="544" marker-end="url(#ah)"/>
+<text x="398.0" y="537" text-anchor="middle"><tspan class="ml">relay</tspan><tspan class="md"> · go-ahead</tspan></text>
+<text class="phase" x="8" y="578">Build</text>
+<line class="phase-l" x1="8" y1="560" x2="952" y2="560"/>
+<line class="msg" x1="559.0" y1="610" x2="402.0" y2="610" marker-end="url(#ah)"/>
+<text x="480.0" y="603" text-anchor="middle"><tspan class="ml">state</tspan><tspan class="md"> · building</tspan></text>
+<rect class="note" x="391.6" y="630" width="340.8" height="24" rx="8"/>
+<text class="note-t" x="562.0" y="646" text-anchor="middle">build the plan · gates · app check · open PR</text>
+<text class="phase" x="8" y="684">Review</text>
+<line class="phase-l" x1="8" y1="666" x2="952" y2="666"/>
+<line class="msg" x1="565.0" y1="716" x2="722.0" y2="716" marker-end="url(#ah)"/>
+<text x="644.0" y="709" text-anchor="middle"><tspan class="ml">review_request</tspan><tspan class="md"> · PR at head SHA</tspan></text>
+<rect class="note" x="537.6" y="736" width="376.8" height="24" rx="8"/>
+<text class="note-t" x="726.0" y="752" text-anchor="middle">diff vs plan · gates · /code-review · review file</text>
+<line class="msg" x1="723.0" y1="796" x2="566.0" y2="796" marker-end="url(#ah)"/>
+<text x="644.0" y="789" text-anchor="middle"><tspan class="ml">review_result</tspan><tspan class="md"> · approved at a1b2c3d</tspan></text>
+<line class="msg" x1="559.0" y1="836" x2="402.0" y2="836" marker-end="url(#ah)"/>
+<text x="480.0" y="829" text-anchor="middle"><tspan class="ml">state</tspan><tspan class="md"> · in review · approved at a1b2c3d</tspan></text>
+<text class="phase" x="8" y="870">Merge</text>
+<line class="phase-l" x1="8" y1="852" x2="952" y2="852"/>
+<line class="msg" x1="565.0" y1="902" x2="886.0" y2="902" marker-end="url(#ah)"/>
+<text x="726.0" y="895" text-anchor="middle"><tspan class="ml">merge_request</tspan><tspan class="md"> · PR, reviewed SHA</tspan></text>
+<rect class="note" x="744.8" y="922" width="211.20000000000002" height="24" rx="8"/>
+<text class="note-t" x="850.4" y="938" text-anchor="middle">review file SHA = PR head?</text>
+<line class="msg" x1="887.0" y1="982" x2="566.0" y2="982" marker-end="url(#ah)"/>
+<text x="726.0" y="975" text-anchor="middle"><tspan class="ml">merged</tspan><tspan class="md"> · merge SHA</tspan></text>
+<line class="msg" x1="559.0" y1="1022" x2="402.0" y2="1022" marker-end="url(#ah)"/>
+<text x="480.0" y="1015" text-anchor="middle"><tspan class="ml">state</tspan><tspan class="md"> · merged</tspan></text>
+<text class="phase" x="8" y="1056">Accept</text>
+<line class="phase-l" x1="8" y1="1038" x2="952" y2="1038"/>
+<rect class="note" x="288.8" y="1068" width="218.4" height="24" rx="8"/>
+<text class="note-t" x="398.0" y="1084" text-anchor="middle">acceptance criteria on main</text>
+<line class="msg" x1="395.0" y1="1128" x2="238.0" y2="1128" marker-end="url(#ah)"/>
+<text x="316.0" y="1121" text-anchor="middle"><tspan class="ml">shipped</tspan><tspan class="md"> · what changes for users</tspan></text>
+<line class="hmsg" x1="231.0" y1="1168" x2="74.0" y2="1168" marker-end="url(#ahh)"/>
+<text x="152.0" y="1161" text-anchor="middle"><tspan class="hl">Status update</tspan><tspan class="md"> · Shipped · confirm on device</tspan></text>
+</svg></div></div>
+  </section>
+
+  <!-- T: Block triage -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Workflow</div>
+      <h2>Block triage</h2>
+      <p class="lede">A <code>blocked</code> message is urgent. The hub replies at once with a <code>triage</code> that picks one of three actions.</p>
+    </div>
+    <div class="cols3">
+      <div class="card mini"><span class="pill">answer</span><h3>Answer from the record</h3><p>Only when something on record settles it: a decision ID, a story line, a spec entry or the approved plan. The triage cites it in <code>settled_by</code>.</p></div>
+      <div class="card mini"><span class="pill">go_to</span><h3>Send to a teammate</h3><p>Names who can unblock it and what to ask. The two talk directly, copying the hub, until <code>unblocked</code>.</p></div>
+      <div class="card mini"><span class="pill">with_user</span><h3>Ask the user</h3><p>The PM sends the lead a <code>decision_needed</code> with a recommendation, and tells the blocked agent it's waiting there.</p></div>
+    </div>
+    <div class="card seq-card" style="margin-top:16px">
+      <h3>Example: a block sent to a teammate</h3>
+      <div class="scroll-x"><svg class="seq" viewBox="0 0 760 288" width="760" role="img">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker><marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahh" d="M0 0L10 5L0 10z"/></marker></defs>
+<line class="life" x1="70.0" y1="46" x2="70.0" y2="280"/>
+<line class="life" x1="380.0" y1="46" x2="380.0" y2="280"/>
+<line class="life" x1="690.0" y1="46" x2="690.0" y2="280"/>
+<rect class="actor" x="26.5" y="6" width="87" height="36" rx="10"/>
+<text class="actor-t" x="70.0" y="29.0" text-anchor="middle">Builder</text>
+<rect class="actor" x="338.0" y="6" width="84" height="36" rx="10"/>
+<text class="actor-t" x="380.0" y="29.0" text-anchor="middle">PM</text>
+<rect class="actor" x="648.0" y="6" width="84" height="36" rx="10"/>
+<text class="actor-t" x="690.0" y="29.0" text-anchor="middle">Design</text>
+<line class="msg" x1="73.0" y1="92" x2="376.0" y2="92" marker-end="url(#ah)"/>
+<text x="225.0" y="85" text-anchor="middle"><tspan class="ml">blocked</tspan><tspan class="md"> · urgent · needs Design to confirm copy</tspan></text>
+<line class="msg" x1="377.0" y1="132" x2="74.0" y2="132" marker-end="url(#ah)"/>
+<text x="225.0" y="125" text-anchor="middle"><tspan class="ml">triage</tspan><tspan class="md"> · go_to: Design · ask: the copy</tspan></text>
+<line class="msg" x1="73.0" y1="172" x2="686.0" y2="172" marker-end="url(#ah)"/>
+<text x="380.0" y="165" text-anchor="middle"><tspan class="ml">question</tspan><tspan class="md"> · copied to the PM</tspan></text>
+<line class="msg" x1="687.0" y1="212" x2="74.0" y2="212" marker-end="url(#ah)"/>
+<text x="380.0" y="205" text-anchor="middle"><tspan class="ml">answer</tspan><tspan class="md"> · the approved copy</tspan></text>
+<line class="msg" x1="73.0" y1="252" x2="376.0" y2="252" marker-end="url(#ah)"/>
+<text x="225.0" y="245" text-anchor="middle"><tspan class="ml">unblocked</tspan><tspan class="md"> · how</tspan></text>
+</svg></div>
+    </div>
+  </section>
+
+  <!-- T: Merge gate -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Workflow</div>
+      <h2>Review and merge</h2>
+      <p class="lede">The review file decides, not the message. The DevOps Agent merges only when the review's SHA is the PR's current head.</p>
+    </div>
+    <div class="card chain-card">
+      <div class="scroll-x">
+        <div class="chain c4">
+          <div class="cnode"><span class="who">Code Review</span><b>Writes the review file</b><p>.agent-team/team/reviews/&lt;branch&gt;.md, ending <code>approved at a1b2c3d</code></p></div>
+          <div class="cnode"><span class="who">Builder</span><b>merge_request</b><p>reviewed_sha is only a pointer.</p></div>
+          <div class="cnode gate"><span class="who">DevOps Agent</span><b>Compare</b><p>review SHA = <code>gh pr view --json headRefOid</code>?</p></div>
+          <div class="cnode out"><span class="who">match</span><b>Merge</b><p><code>merged</code>, with the merge SHA.</p></div>
+        </div>
+      </div>
+      <div class="loop"><b>No file, no approval, or the head moved:</b> the PR goes back to the Builder for a re-review. CI failures go to the Builder at once as <code>ci_failed</code>; silence never means CI passed.</div>
+    </div>
+  </section>
+
+  <!-- T: Board, work log, design -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">System</div>
+      <h2>Tools</h2>
+      <p class="lede">Each tool is one Python file copied into the project's skills, standard library only.</p>
+    </div>
+    <div class="tools-grid">
+      <div class="card mini">
+        <div class="tname">board.py</div><h3>The board</h3>
+        <p>Each item is a Markdown file with GitHub-issue front matter: id, title, a <code>type:</code> and a <code>status:</code> label, parent, assignee, PR. <code>BOARD.md</code> is generated, with a hash stamp so <code>check</code> spots hand edits.</p>
+        <p class="small">Commands mirror <code>gh issue</code>: create, edit, move, close, list, view. Moving to GitHub Issues later means swapping the tool, not the agents' instructions.</p>
+        <div class="cols-line"><span class="pill">Backlog</span><span class="pill">To Do</span><span class="pill">In Progress</span><span class="pill">In Review</span><span class="pill urgent">Blocked</span><span class="pill good">Done</span></div>
+      </div>
+      <div class="card mini">
+        <div class="tname">ds_tool.py</div><h3>Design-system copy</h3>
+        <p>When Claude Design owns the design values, the repo keeps a pinned, read-only copy. <code>fingerprint</code> hashes it two ways (all files, and only build values) into <code>PULL.json</code>.</p>
+        <p class="small"><code>diff</code> summarises token changes for a pull PR. <code>contrast</code> checks WCAG ratios for token pairs in every theme.</p>
+      </div>
+      <div class="card mini">
+        <div class="tname">team.py · msg.py</div><h3>Team and messages</h3>
+        <p>Membership and the message contract, covered above. <code>msg.py stats</code> counts blocks, time to unblock, review rounds and unanswered questions for retros. A <code>relay</code> carries your answer to a decision, or a standing instruction such as "always run the gates twice".</p>
+        <p class="small"><code>msg.py owed-reloads</code> lists reloads not yet answered: a reload is sent at once and applied between items, and the PM checks before every <code>assign</code>.</p>
+      </div>
+      <div class="card mini">
+        <div class="tname">inbox.py</div><h3>Your decisions</h3>
+        <p>The only writer of the lead's decision inbox. <code>add</code> gives the next D-number, <code>answer</code> stores your words exactly, and <code>supersede</code> closes a decision events settled.</p>
+        <p class="small">A superseded decision is never your approval, and the tool refuses it for a stop-and-ask decision.</p>
+      </div>
+      <div class="card mini">
+        <div class="tname">intro.py</div><h3>Introductions</h3>
+        <p>Builds an agent's card from the team record: a framed ASCII robot with its name, repo, team id, job and status. <code>preview all</code> shows every card.</p>
+        <p class="small">Plain ASCII within 60 columns; basic 16-colour ANSI only in a real terminal, never in chat or with <code>NO_COLOR</code>.</p>
+      </div>
+      <div class="card mini">
+        <div class="tname">team.py need · roles</div><h3>Who's on the team</h3>
+        <p><code>need &lt;role&gt;</code> says whether a role a request needs is running. If it isn't, it prints the ⚠️ warning to show you, word for word: start it, or add it with <code>/agent-team update</code>. <code>roles</code> lists every role as running, installed or not installed.</p>
+      </div>
+      <div class="card mini">
+        <div class="tname">msg.py stalled · open</div><h3>What's waiting</h3>
+        <p><code>open</code> lists what each agent was asked and hasn't answered, and what it's waiting on. <code>stalled</code> is the Lead's watch: a nudge for a stuck agent, then one line for you, printed only when something changes.</p>
+      </div>
+      <div class="card mini">
+        <div class="tname">One page per agent</div><h3>Each agent's page</h3>
+        <p>Each agent builds its own page from its records and publishes it as an artifact: the Lead's decisions (<code>inbox.py html</code>), the Builders' plans (<code>plan.py</code>), the Code Review Agent's verdicts (<code>review.py</code>), the DevOps Agent's merges and releases (<code>merges.py</code>, <code>releases.py</code>), and the Design Agent's screens.</p>
+      </div>
+      <div class="card mini">
+        <div class="tname">jira.py · ota_check.py</div><h3>Jira, and over-the-air checks</h3>
+        <p>With a Jira board, the PM uses <code>jira.py</code> in place of <code>board.py</code>: issues by key, and moves by column. <code>ota_check.py</code> refuses a hotfix that touches anything but the app's own code, so it ships as a store release instead.</p>
+        <p class="small">With release work on, each tag gets a GitHub release with its changelog section. iOS and Android share one build number, and both are checked before either is built.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- T: Rules -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">System</div>
+      <h2>Rule files</h2>
+      <p class="lede">Each rule has one home, and everything else points to it. Agents load their own skill plus the shared ones; every session in the project reads CLAUDE.local.md.</p>
+    </div>
+    <div class="cols3">
+      <div class="card mini"><h3>CLAUDE.local.md</h3><p>Rules every session follows, in sections: session roles, lanes, standup, pull requests, worktrees, stop and ask, app check, lifecycle, the board and releases.</p></div>
+      <div class="card mini"><h3>Agent skills</h3><p>One <code>SKILL.md</code> per agent: its role, on-start checks, duties and limits. The join message carries a hash of it (<code>skill_rev</code>), so the lead can spot a stale copy and send <code>reload</code>.</p></div>
+      <div class="card mini"><h3>Shared skills</h3><p><code>/a-team</code> holds membership, lanes, routes and the generated message catalog. <code>/a-team-standup</code> holds the start gate. <code>/a-team-retrospective</code> holds the retro. <code>/a-team-agent-introduction</code> and <code>/a-team-team-introduction</code> hold the cards. <code>/a-team-team-shutdown</code> holds the shutdown.</p></div>
+    </div>
+  </section>
+
+  <!-- T: Tests -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Quality</div>
+      <h2>Testing</h2>
+    </div>
+    <div class="principles">
+      <div class="principle"><h3>Test suite</h3><p><code>python3 -m unittest tests.test_render</code> runs the renderer, every tool and the rendered text. Every change is green before it merges.</p></div>
+      <div class="principle"><h3>Simulated agents</h3><p>Tests run tools as fake sessions in temporary repos, with their own team home, so they never touch real teams.</p></div>
+      <div class="principle"><h3>Rule checks</h3><p>When a template states a rule agents must follow, a test checks the rendered skill says it.</p></div>
+      <div class="principle"><h3>Private-names check</h3><p>Point the tests at your own list of names, kept outside the repo, and they fail if one reaches any file.</p></div>
+    </div>
+  </section>
+  <footer>
+    <span>Every message type with its route: <a href="message-map.html">Message types</a></span>
+    <span>Source: <code>skill/agent-team/</code> and <code>tests/</code></span>
+  </footer>
+</div>
+<div class="view" id="view-why" role="tabpanel" aria-labelledby="tab-why">
+  <!-- W: Hero -->
+  <header class="hero">
+    <div class="eyebrow">Introduction</div>
+    <h1>My problem with AI</h1>
+    <p class="lede">I work with AI every day, mostly one chat session at a time. The same five problems kept coming up, and none of them were about the model. They were about me, the person running the sessions.</p>
+  </header>
+
+  <!-- W: Problems -->
+  <section class="probs-first">
+    <ol class="probs">
+      <li><span class="prob-n">01</span><div><h3>Cognitive overload</h3><p>Every session reported back in full detail, and all of it landed on me. Most of my attention went to reading output instead of making decisions.</p></div></li>
+      <li><span class="prob-n">02</span><div><h3>Idle time</h3><p>While a session worked, I waited for it. My work moved at the speed of one conversation.</p></div></li>
+      <li><span class="prob-n">03</span><div><h3>Too many contexts to track</h3><p>With many sessions open, each doing something different, I had to remember which one held what and where each left off. That bookkeeping lived in my head, and it grew with every window.</p></div></li>
+      <li><span class="prob-n">04</span><div><h3>Second-guessing the model</h3><p>I kept wondering whether each task had the right model and effort level. A capable, expensive model ended up on routine work, or a hard problem got too little.</p></div></li>
+      <li><span class="prob-n">05</span><div><h3>A diluted context</h3><p>A long session collected many unrelated things: rules, code, logs and earlier tasks. The context window grew too large, and what mattered for the task in front of it got diluted.</p></div></li>
+    </ol>
+  </section>
+
+  <!-- W: Story -->
+  <section class="story">
+    <div class="story-step">
+      <div class="story-rail"><span class="story-n">1</span></div>
+      <div class="story-body">
+        <div class="eyebrow">Step 1</div>
+        <h2>One role per agent</h2>
+        <p class="lede">I started by giving each agent a single role: one session to build, one to review, one to design. I was still the go-between. I moved from window to window, telling each agent what to do and carrying information from one to the next.</p>
+        <div class="story-fig" aria-hidden="true">
+          <span class="sf-node you">You</span>
+          <span class="sf-links"><i></i><i></i><i></i></span>
+          <span class="sf-col"><span class="sf-node">Builder</span><span class="sf-node">Code Review</span><span class="sf-node">Design</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="story-step">
+      <div class="story-rail"><span class="story-n">2</span></div>
+      <div class="story-body">
+        <div class="eyebrow">Step 2</div>
+        <h2>Agents that work together</h2>
+        <p class="lede">Next, I made the agents aware of each other, and told them how to work together. Each agent kept to its own job and handed off the rest.</p>
+        <div class="story-eg"><span>For example</span><p>The Builder only builds software. When it needs a design, it asks the Design Agent instead of making one itself.</p></div>
+        <div class="story-fig" aria-hidden="true">
+          <span class="sf-node">Builder</span><span class="sf-arrow">needs a design →</span><span class="sf-node">Design Agent</span>
+        </div>
+      </div>
+    </div>
+    <div class="story-step issue">
+      <div class="story-rail"><span class="story-n">3</span></div>
+      <div class="story-body">
+        <div class="eyebrow">Step 3</div>
+        <h2>Who's in charge?</h2>
+        <p class="lede">As I added more agents, each set up by hand, a new problem appeared. The agents weren't sure what they should be doing, or who was in charge. Two agents might pick up the same work, and others would wait for direction that never came.</p>
+      </div>
+    </div>
+    <div class="story-step">
+      <div class="story-rail"><span class="story-n">4</span></div>
+      <div class="story-body">
+        <div class="eyebrow">Step 4</div>
+        <h2>Who talks to whom</h2>
+        <p class="lede">To fix that, I wrote down who talks to whom. The Lead runs the team, the Product Manager runs the work on items, and every other agent knows where each kind of message goes. Status flows up to one place, and I hear from the Lead alone.</p>
+        <div class="story-fig" aria-hidden="true">
+          <span class="sf-node">Builders, Design, Review</span><span class="sf-arrow">status →</span><span class="sf-node">Product Manager</span><span class="sf-arrow">rollup →</span><span class="sf-node">Lead</span><span class="sf-arrow">one update →</span><span class="sf-node you">You</span>
+        </div>
+      </div>
+    </div>
+    <div class="story-step">
+      <div class="story-rail"><span class="story-n">5</span></div>
+      <div class="story-body">
+        <div class="eyebrow">Step 5</div>
+        <h2>A team roster</h2>
+        <p class="lede">Then I designed a team roster: one place that lists every agent, its role, what it owns, and who it works with. Every agent reads it, so each one knows its own job and everyone else's.</p>
+      </div>
+    </div>
+    <div class="story-step">
+      <div class="story-rail"><span class="story-n">6</span></div>
+      <div class="story-body">
+        <div class="eyebrow">Step 6</div>
+        <h2>A protocol for messages</h2>
+        <p class="lede">Lastly, I gave the agents a protocol. Every message has a type and the fields that type requires. It's checked before it's sent and logged when it arrives, so communication between agents is consistent.</p>
+        <div class="story-fig" aria-hidden="true">
+          <span class="sf-node">Build the message</span><span class="sf-arrow">→</span><span class="sf-node">Send it</span><span class="sf-arrow">→</span><span class="sf-node">Check it on arrival</span><span class="sf-arrow">→</span><span class="sf-node">Log it</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- W: Result -->
+  <section class="result">
+    <div class="section-head">
+      <div class="eyebrow">The result</div>
+      <h2>What the team changed</h2>
+      <p class="lede">Put together, those steps became the Agent Team: a framework that sets up this team in any project. Each agent has one role and its own context, the Lead is my single point of contact, and the agents hand work to each other through a checked protocol. The five problems looked different afterwards.</p>
+    </div>
+    <ul class="results">
+      <li><b>Cognitive overload</b><span>I read one Status update from the Lead, with numbered decisions, instead of every session's output.</span></li>
+      <li><b>Idle time</b><span>Several agents work at once. I step in only when a decision needs me.</span></li>
+      <li><b>Too many contexts to track</b><span>The board, the inbox and the handoffs hold the state. I ask the Lead where things stand.</span></li>
+      <li><b>Second-guessing the model</b><span>Each agent does one kind of work, so I choose its model and effort once.</span></li>
+      <li><b>A diluted context</b><span>Each agent's context holds its own role and the item in front of it, and nothing else.</span></li>
+    </ul>
+    <p class="result-next">Here's how that compares with working in one long chat. <span aria-hidden="true">↓</span></p>
+  </section>
+
+  <!-- W: Comparison -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Comparison</div>
+      <h2>One chat compared with a team of agents</h2>
+      <p class="lede">The same models either way. What changes is how the work, the context, the checks and the compute are divided.</p>
+    </div>
+    <div class="cmp">
+      <div class="cmp-head"><span></span><span>One chat</span><span class="team">Team of agents</span></div>
+      <div class="cmp-row"><b>Context</b><span class="chat"><em>One chat</em>One shared window, summarised as it fills</span><span class="team"><em>Team</em>A focused window per agent</span></div>
+      <div class="cmp-row"><b>Responsibilities</b><span class="chat"><em>One chat</em>One session does every job</span><span class="team"><em>Team</em>One job per agent</span></div>
+      <div class="cmp-row"><b>Model and effort</b><span class="chat"><em>One chat</em>One setting for every task</span><span class="team"><em>Team</em>Chosen per agent</span></div>
+      <div class="cmp-row"><b>Parallel work</b><span class="chat"><em>One chat</em>One task at a time</span><span class="team"><em>Team</em>Several Builders at once</span></div>
+      <div class="cmp-row"><b>Checks</b><span class="chat"><em>One chat</em>Judges its own work</span><span class="team"><em>Team</em>Reviewed by another agent</span></div>
+      <div class="cmp-row"><b>Scope of action</b><span class="chat"><em>One chat</em>Anything it's permitted to do</span><span class="team"><em>Team</em>Limited to its role</span></div>
+      <div class="cmp-row"><b>State across days</b><span class="chat"><em>One chat</em>Lost on close or compaction</span><span class="team"><em>Team</em>Kept in files</span></div>
+      <div class="cmp-row"><b>Your involvement</b><span class="chat"><em>One chat</em>Steer every step</span><span class="team"><em>Team</em>Answer numbered decisions</span></div>
+      <div class="cmp-row"><b>Picking up again</b><span class="chat"><em>One chat</em>Remember which window held what</span><span class="team"><em>Team</em>Ask the Lead for a status update</span></div>
+      <div class="cmp-row"><b>Tracing a problem</b><span class="chat"><em>One chat</em>Hard to pin down</span><span class="team"><em>Team</em>Logged, typed handoffs</span></div>
+    </div>
+  </section>
+
+  <!-- W: Context -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Context</div>
+      <h2>Context per agent</h2>
+      <p class="lede">A single chat holds every job's material in one window, and summarises older parts as it fills. Each agent loads its own rules and the item it's working on; the board, messages and handoffs stay in shared files that any agent can read. The proportions are illustrative.</p>
+    </div>
+    <div class="card ctx">
+      <div class="ctx-key"><span><i class="c1"></i>rules</span><span><i class="c2"></i>stories and plans</span><span><i class="c3"></i>code</span><span><i class="c4"></i>reviews and diffs</span><span><i class="c5"></i>CI and PR state</span><span><i class="c6"></i>chat history</span></div>
+      <div class="ctx-row"><div class="who">One chat<small>every job at once</small></div><div class="ctx-bar"><span class="c1" style="flex:14">rules</span><span class="c2" style="flex:12">stories</span><span class="c3" style="flex:22">code</span><span class="c4" style="flex:12">reviews</span><span class="c5" style="flex:10">CI logs</span><span class="c6" style="flex:12">history</span><span class="full" style="flex:18">full: summarised</span></div></div>
+      <div class="ctx-gap"></div>
+      <div class="ctx-row"><div class="who">Product Manager<small>stories and the board</small></div><div class="ctx-bar"><span class="c1" style="flex:10">rules</span><span class="c2" style="flex:28">stories, board</span><span style="flex:62"></span></div></div>
+      <div class="ctx-row"><div class="who">Builder<small>one item</small></div><div class="ctx-bar"><span class="c1" style="flex:10">rules</span><span class="c2" style="flex:8">story</span><span class="c3" style="flex:30">code for this item</span><span style="flex:52"></span></div></div>
+      <div class="ctx-row"><div class="who">Code Review<small>one PR</small></div><div class="ctx-bar"><span class="c1" style="flex:10">rules</span><span class="c2" style="flex:8">plan</span><span class="c4" style="flex:24">the diff</span><span style="flex:58"></span></div></div>
+      <div class="ctx-row"><div class="who">DevOps Agent<small>merges</small></div><div class="ctx-bar"><span class="c1" style="flex:8">rules</span><span class="c5" style="flex:14">PR state</span><span style="flex:78"></span></div></div>
+    </div>
+  </section>
+
+  <!-- W: Operator -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Operator</div>
+      <h2>Less for the operator to keep track of</h2>
+      <p class="lede">With several chat sessions open, the operator has to remember what each window was doing, which one holds which decision, and where they left off. That bookkeeping is tiring, and it grows with every window. In a team, the coordination lives in the protocol and in files, so the operator can step away and come back with one question to the Lead.</p>
+    </div>
+    <div class="cols3" style="margin-top:0">
+      <div class="card mini"><h3>One place to ask</h3><p>The Lead answers for the whole team. There's no need to search through windows or scroll back through a chat.</p></div>
+      <div class="card mini"><h3>Status on demand</h3><p>Ask the Lead for a status update at any time: what's done, what's in progress, what's blocked, and which decisions are waiting.</p></div>
+      <div class="card mini"><h3>Nothing to remember</h3><p>Who has each item, where it stands and what's waiting on you are kept in the board, the inbox and the message log, not in your head.</p></div>
+    </div>
+  </section>
+
+  <!-- W: Models -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Compute</div>
+      <h2>Model and effort per agent</h2>
+      <p class="lede">Each agent runs in its own Claude Code session, so each can have its own model and effort level. Routine, rule-following work runs on a smaller, cheaper model at low effort. Work that needs judgement gets a larger model at high effort. The table is an example setup; the framework doesn't set models.</p>
+    </div>
+    <div class="card table-card">
+      <div class="scroll-x">
+        <table class="vs models">
+          <thead><tr><th>Agent</th><th>Its work</th><th>Model (example)</th><th>Effort</th></tr></thead>
+          <tbody>
+            <tr><td>Lead Agent</td><td>Routing, status updates, decisions for you</td><td><span class="tier mid">Sonnet</span></td><td><span class="tier mid">medium</span></td></tr>
+            <tr><td>Product Manager</td><td>Stories, priorities, acceptance checks</td><td><span class="tier hi">Opus</span></td><td><span class="tier mid">medium</span></td></tr>
+            <tr><td>Builder Agent N</td><td>Plans and code</td><td><span class="tier hi">Opus</span></td><td><span class="tier hi">high</span></td></tr>
+            <tr><td>Code Review Agent</td><td>Reviews each diff against its plan</td><td><span class="tier hi">Opus</span></td><td><span class="tier hi">high</span></td></tr>
+            <tr><td>Design Agent</td><td>Designs and the design system</td><td><span class="tier mid">Sonnet</span></td><td><span class="tier mid">medium</span></td></tr>
+            <tr><td>DevOps Agent</td><td>PR state, CI, merges</td><td><span class="tier lo">Haiku</span></td><td><span class="tier lo">low</span></td></tr>
+            <tr><td>DevOps Agent, release work on</td><td>Releases, store builds, hotfixes</td><td><span class="tier mid">Sonnet</span></td><td><span class="tier mid">medium</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cols3">
+      <div class="card mini"><h3>Cost follows difficulty</h3><p>The expensive model is used where its judgement matters, not for checking CI.</p></div>
+      <div class="card mini"><h3>Adjustable per role</h3><p>If reviews miss problems, raise the Code Review Agent's effort. If merges are slow, nothing else needs to change.</p></div>
+      <div class="card mini"><h3>A second opinion</h3><p>The Code Review Agent can run on a different model from the Builder, so the review doesn't share the author's blind spots.</p></div>
+    </div>
+  </section>
+
+  <!-- W: Roles -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Roles</div>
+      <h2>Benefits of separate roles</h2>
+      <p class="lede">The same separation of concerns that keeps a codebase manageable, applied to the people, or agents, doing the work.</p>
+    </div>
+    <div class="cols3" style="margin-top:0">
+      <div class="card mini"><h3>Separation of concerns</h3><p>Each agent has one job and the rules for it. A Builder plans and builds; it doesn't also set priorities, review itself or merge.</p></div>
+      <div class="card mini"><h3>Focused context</h3><p>Each session holds only what its job needs, so the material that matters isn't crowded out or summarised away.</p></div>
+      <div class="card mini"><h3>Parallel work</h3><p>Several Builders work at once in separate worktrees, while design, review and merging go on alongside.</p></div>
+      <div class="card mini"><h3>Independent review</h3><p>Work passes through hands that didn't write it: review against the plan, a merge gate on one commit, acceptance checked on main.</p></div>
+      <div class="card mini"><h3>Single ownership</h3><p>Every file has one writer and every item one Builder, so parallel sessions don't overwrite each other.</p></div>
+      <div class="card mini"><h3>Limited scope of action</h3><p>Each role may do only its own job, which limits what a mistake in one session can affect.</p></div>
+      <div class="card mini"><h3>Isolated failures</h3><p>A stuck or confused session can be restarted on its own. The rest of the team keeps working.</p></div>
+      <div class="card mini"><h3>State kept in files</h3><p>A session can close at any time. The next one reads the board, the inbox and its handoff, and continues.</p></div>
+      <div class="card mini"><h3>Fewer interruptions</h3><p>Agents settle what's already decided among themselves, and bring you only real decisions, each with a recommendation.</p></div>
+    </div>
+  </section>
+
+  <!-- W: Protocol -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Protocol</div>
+      <h2>Benefits of a defined protocol</h2>
+      <p class="lede">Agents could message each other in free text. Typed messages with checked routes make the handoffs as reliable as the work itself.</p>
+    </div>
+    <div class="principles">
+      <div class="principle"><h3>Required fields</h3><p>Each message type says what it must contain: a block names what's blocking, who can unblock it, and what work can continue.</p></div>
+      <div class="principle"><h3>Checked routes</h3><p>A message is checked before it's sent, so work goes to the agent that owns it, and status flows to one hub.</p></div>
+      <div class="principle"><h3>A message log</h3><p>Every message is logged, so a lost handoff shows up, and a retro can count blocks, review rounds and unanswered questions.</p></div>
+      <div class="principle"><h3>Approval gates</h3><p>Agents start paused, plans wait for approval, and one agent's approval never counts as yours.</p></div>
+      <div class="principle"><h3>Framework updates</h3><p>A fix to the framework reaches every team at its next update.</p></div>
+    </div>
+  </section>
+
+  <!-- W: Trade-offs -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Trade-offs</div>
+      <h2>Pros and cons</h2>
+    </div>
+    <div class="pros">
+      <div class="card pro">
+        <h3>Pros</h3>
+        <ul>
+          <li><span><b>Throughput:</b> parallel Builders, with review and merging alongside.</span></li>
+          <li><span><b>Quality:</b> plans before code, independent review, acceptance checked on main.</span></li>
+          <li><span><b>Cost control:</b> smaller models and lower effort for routine roles.</span></li>
+          <li><span><b>Less drift:</b> each agent stays within its role and its item.</span></li>
+          <li><span><b>Continuity:</b> the state is in files, not in a chat's memory.</span></li>
+          <li><span><b>Traceability:</b> who decided what, and when, is on record.</span></li>
+          <li><span><b>Your time</b> goes to decisions, not to steering every step.</span></li>
+          <li><span><b>Less fatigue:</b> one status update instead of remembering what each window was doing.</span></li>
+        </ul>
+      </div>
+      <div class="card con">
+        <h3>Cons</h3>
+        <ul>
+          <li><span><b>Setup:</b> an install and a short interview, then several sessions to start.</span></li>
+          <li><span><b>Coordination overhead:</b> handoffs and messages take time that one chat doesn't spend.</span></li>
+          <li><span><b>Total usage:</b> several sessions run at once, even with cheaper models on some.</span></li>
+          <li><span><b>Stale information:</b> an agent knows only what its files and messages have told it.</span></li>
+          <li><span><b>Limited gain on serial work:</b> one task that can't be split gets little from a team.</span></li>
+          <li><span><b>More to watch and tune:</b> several windows, and a model and effort per agent.</span></li>
+          <li><span><b>Rules to learn:</b> gates, approvals and the protocol take some getting used to.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- W: When -->
+  <section>
+    <div class="section-head">
+      <div class="eyebrow">Choosing</div>
+      <h2>When to use each</h2>
+    </div>
+    <div class="when">
+      <div class="card"><h3>One chat</h3><ul><li>Quick fixes and one-off changes</li><li>Exploring an idea or a codebase</li><li>A single file or a single question</li><li>Work finished in one sitting</li></ul></div>
+      <div class="card"><h3>A team of agents</h3><ul><li>Features that span several items and days</li><li>Ongoing product work with a backlog</li><li>Work that needs review, design and a record</li><li>Work you want to decide on, not steer</li></ul></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>How the team works: <a href="#overview" data-go="overview">Overview</a> · How it's put together: <a href="#technical" data-go="technical">Technical</a></span>
+    <span>Agent Team</span>
+  </footer>
+</div>
+</main>
+
+<script>
+(function () {
+  const views = ["why", "overview", "technical"];
+  function show(v, push) {
+    if (!views.includes(v)) v = "why";
+    views.forEach(n => {
+      document.getElementById("view-" + n).hidden = n !== v;
+      document.getElementById("tab-" + n).setAttribute("aria-selected", String(n === v));
+    });
+    if (push) { try { history.replaceState(null, "", "#" + v); } catch (e) { location.hash = v; } }
+    window.scrollTo(0, 0);
+  }
+  views.forEach(n => document.getElementById("tab-" + n).addEventListener("click", () => show(n, true)));
+  document.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault(); show(a.dataset.go, true);
+    const target = a.dataset.anchor && document.getElementById(a.dataset.anchor);
+    if (target) target.scrollIntoView();
+  }));
+  document.querySelector(".tabs").addEventListener("keydown", e => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const cur = views.findIndex(n => document.getElementById("tab-" + n).getAttribute("aria-selected") === "true");
+    const next = views[(cur + (e.key === "ArrowRight" ? 1 : views.length - 1)) % views.length];
+    show(next, true); document.getElementById("tab-" + next).focus();
+  });
+  show((location.hash || "").slice(1), false);
+})();
+</script>
+
+<script>
+(function () {
+  function draw() {
+    document.querySelectorAll(".org").forEach(org => {
+      const svg = org.querySelector(".org-lines"); if (!svg) return;
+      const o = org.getBoundingClientRect(); if (!o.width) return;
+      const r = k => { const b = org.querySelector('[data-org="' + k + '"]').getBoundingClientRect();
+        return { l: b.left - o.left, r: b.right - o.left, t: b.top - o.top, b: b.bottom - o.top, cx: b.left - o.left + b.width / 2, cy: b.top - o.top + b.height / 2 }; };
+      const you = r("you"), lead = r("lead"), pm = r("pm");
+      const tier = ["builder", "design", "reviewer", "devops"].map(r);
+      const y1 = (you.b + Math.min(lead.t, pm.t)) / 2, y2 = (Math.max(lead.b, pm.b) + tier[0].t) / 2;
+      const d = [];
+      d.push(`M${you.cx} ${you.b} V${y1} M${lead.cx} ${y1} H${pm.cx} M${lead.cx} ${y1} V${lead.t} M${pm.cx} ${y1} V${pm.t}`);
+      d.push(`M${lead.cx} ${lead.b} V${y2} M${pm.cx} ${pm.b} V${y2} M${tier[0].cx} ${y2} H${tier[tier.length - 1].cx}`);
+      tier.forEach(t => d.push(`M${t.cx} ${y2} V${t.t}`));
+      const peerY = (lead.cy + pm.cy) / 2;
+      svg.innerHTML = `<path d="${d.join(" ")}"/><path class="peer" d="M${lead.r} ${peerY} H${pm.l}"/>` +
+        `<text x="${(lead.r + pm.l) / 2}" y="${peerY - 9}">work together</text>`;
+    });
+  }
+  window.addEventListener("resize", draw);
+  document.addEventListener("click", () => requestAnimationFrame(draw));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+## Standup and reporting
+
+**Standup.** When a persona's skill starts or is re-run, it runs only its read-only checks, then follows the `standup` skill, which the lead leads. It waits for my go-ahead before starting or resuming any work; the lead may relay that go-ahead. After the go-ahead, agents work normally, with no extra pauses.
+
+**Reporting.**
+- Agents talk in typed messages, along two lanes, both defined once in the `team` skill ("Who talks to whom" and "Messages"):
+  - **Delivery:** status, `blocked` messages, plans and anything an item needs from me go to {{hub.name}}, which triages blocks and {{#if agents.product_manager}}rolls status up to the lead{{else}}brings me what needs me{{/if}}.
+  - **Team process:** joining, reloads, rule conflicts and unreachable peers go to the lead.
+- Only the lead brings me the team's status and decisions, and I answer there. The lead relays my answer.
+- Work handoffs between agents go direct: assignments, merge requests.
+- My answer, relayed by the lead, counts as mine, except for {{never_relay.inline}}. I give those in the acting agent's own session.
+- Report a rule conflict between roles, or a peer that can't be reached, to the lead. If it isn't running, tell me.

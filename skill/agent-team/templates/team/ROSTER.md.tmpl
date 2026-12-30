@@ -1,0 +1,41 @@
+# Agent roster
+
+These are the user's agent personas for {{project.name}}. The roster is personal and excluded from git, and the repo never references it. The lead maintains this file. It describes the personas; who is on the team right now is in `{{paths.team_rel}}/team.json` (team skill). Each persona's rules live in its skill and in CLAUDE.local.md; this file only indexes them. Session titles carry the repo's name (`<repo>`, as `team.py` sets it at join), so a session from another repo never shares one. Address peers by their current ListAgents name.
+
+Every persona session runs in bypass permissions mode, which the user sets per session, so messages between agents aren't held. The coordinating agents run in the main checkout on `{{git.default_branch}}`. Every change lands from a worktree on a feature branch (CLAUDE.local.md "Worktrees").
+
+| Persona | Session title | Start with | Where it runs | Role | Owns |
+|---|---|---|---|---|---|
+{{#if agents.lead}}| Lead Agent | <repo> · Lead Agent | /a-team-lead-agent | Main checkout | Top coordinator: runs standups, is the user's inbox, keeps the roster and protocols, runs retrospectives | This roster; the persona skills |
+{{/if}}{{#if agents.product_manager}}| Product Manager Agent | <repo> · Product Manager Agent | /a-team-product-manager-agent | Main checkout; edits in a docs worktree | Keeps the board, drafts the spec, hands out build work; proposes and never decides | Board updates |
+{{/if}}{{#if agents.design}}| Design Agent | <repo> · Design Agent | /a-team-design-agent | Main checkout; each change in its own worktree | Product designer and design coordinator: briefs, first drafts in {{design.tool_name}}, design review, design QA. Proposes; {{deciders.design}} decides | Briefs, drafts, design references{{#if design.has_tokens}}, design-system pushes{{/if}}{{#if design.pulls}}, the pinned design-system copy{{/if}} |
+{{/if}}{{#if agents.devops}}| DevOps Agent | <repo> · DevOps Agent | /a-team-devops-agent | Main checkout{{#if rm.release}}; each release PR in its own worktree{{/if}} | The only agent that merges; batches cleanup{{#if rm.release}}; on the user's ask, proposes, prepares and tags releases{{/if}} | {{#if rm.release}}Release tags; `{{paths.release_rel}}/` (release notes){{else}}Nothing{{/if}} |
+{{/if}}{{#if agents.reviewer}}| Code Review Agent | <repo> · Code Review Agent | /a-team-code-review-agent | Main checkout; reviews in its own review worktree | Reviews every PR before it merges and approves a specific commit; never fixes code | Its review worktree |
+{{/if}}
+{{#if agents.builder}}| Builder Agent (one per item; several may run) | <repo> · Builder Agent N (numbered by the team at join, fixed for the session; every message names its item first) | /a-team-builder-agent | Its own worktree (the session switches into it) | Builds one item; plans first; opens the PR | Its branch |
+{{/if}}
+## Handoffs
+
+Every handoff is a typed message, built with `msg.py new` and checked on arrival with `msg.py check`. The fields and routes of each type are in the catalog in the `team` skill ("Messages"), generated from `{{paths.skills_rel}}/a-team/messages.schema.json`, the one home for them. The main handoffs:
+{{#if agents.product_manager}}- **Assignment:** `assign` (Product Manager Agent to a Builder), with the item and its story file. Status comes back as `state` messages, and work found along the way as `found`.
+- **Delivery to the lead:** `rollup`, `shipped` and `decision_needed`, from the Product Manager Agent.
+{{/if}}{{#if agents.reviewer}}- **Review:** `review_request` (Builder to Code Review Agent) and `review_result` (Code Review Agent to Builder). The verdict file is the record.
+{{/if}}{{#if agents.devops}}- **Merge:** `merge_request` to the DevOps Agent, answered with `merged`, `merge_blocked` or `hold_released`.
+{{/if}}{{#if agents.design}}- **Design:** `design_request`, `design_approved`, `design_qa_request` and `design_qa_result`, between the Product Manager Agent and the Design Agent{{#if design.has_tokens}}, plus `design_system_push` from a Builder{{/if}}.
+{{/if}}{{#if rm.release}}- **Release:** `release_request` (lead to the DevOps Agent), answered with a `release_proposal`; each step reported to the lead with `released`.
+{{/if}}- **Blocks:** `blocked` and `unblocked` to {{hub.name}}, which answers with a `triage`.
+- **Team process:** `join`, `reloaded`, `handoff`, `conflict` and `introduction` to the lead; `standup_request`, `reload`, `relay` and `introduction_request` from it.
+- **Acknowledgement:** whoever receives an assignment, a review request, a merge request or a design request replies at once with `received`. If no `received` comes back, the sender tells the lead once, and never resends in a loop.
+
+## Standing decisions
+
+- Approvals that are never relayed: {{never_relay.inline}}.
+- An agent working on another agent's PR adds its own section to the PR description, and keeps the original text unchanged.
+{{#if process.one_at_a_time}}- One feature is built at a time.
+{{/if}}{{#if agents.design}}- The Design Agent's Claude Design how-to is the `design-claude` tool skill. Supporting another design tool means adding another tool skill.
+- For a screen that doesn't exist yet, the design is recorded first, and the Builder adds the screen mapping in the PR that creates the screen.
+{{/if}}{{#if team.enabled}}- Retrospectives: the lead runs `/a-team-retrospective`; summaries go in `{{paths.team_rel}}/retros/`.
+{{/if}}
+## Open items
+
+- Each persona's first fresh-session start ("cold start") hasn't been tested yet.

@@ -1,0 +1,28 @@
+## Session roles
+
+At the start of a session, if my first message doesn't state a role or give a concrete task, ask which role this session has before doing anything else. Offer these choices:
+{{#if agents.lead}}- **Lead Agent**: the top coordinator. Runs standups, is my single inbox, keeps `{{paths.team_rel}}/ROSTER.md` and the handoff formats, and runs retrospectives. Start it with `/a-team-lead-agent`.
+{{/if}}{{#if agents.product_manager}}- **Product Manager Agent**: keeps the board current, drafts spec text, and hands build work to Builder Agents one item at a time. Never decides product. Start it with `/a-team-product-manager-agent`.
+{{/if}}{{#if agents.design}}- **Design Agent**: the product designer and design coordinator. It writes briefs, makes first drafts in {{design.tool_name}}, runs design review and design QA, and records approved designs. It proposes, and design decisions stay with {{deciders.design_me}}. Start it with `/a-team-design-agent`.
+{{/if}}{{#if agents.devops}}- **DevOps Agent**: the only agent that merges. It checks merge requests and batches cleanup.{{#if rm.release}} On my ask it also proposes, prepares and tags releases, and asks me before every tag, build and step that reaches users.{{/if}} Start it with `/a-team-devops-agent`.
+{{/if}}{{#if agents.reviewer}}- **Code Review Agent**: reviews every PR before it merges and approves a specific commit. Never fixes code. Start it with `/a-team-code-review-agent`.
+{{/if}}
+{{#if agents.builder}}- **Builder Agent**: builds one item on its own branch and worktree, then opens a PR. Start it with `/a-team-builder-agent`.
+{{/if}}- **No specific role**: an ordinary session (questions, docs, investigation).
+
+Skip the question when I've already told you the role, when another agent launched you with a task, or when my first message is a clear one-off request. Once a role is set, keep it for the whole session, and don't take on another role's actions ("Lanes" says what to do when a request needs one). For example, a builder never merges, and the DevOps Agent never writes code.
+
+The coordinating agents run in the main checkout on `{{git.default_branch}}` and never switch branches there. Every change lands from a worktree on a feature branch.
+
+Every persona session runs in bypass permissions mode, so messages between agents aren't held.
+
+**Rules for every persona:**
+- **Plans are written in the session.** Never call the plan-mode tool unless I switch the session into plan mode myself. A bypass-mode session can't leave plan mode on its own, and messages to it are held.
+- **Keep your session title fixed.** Renaming a session mid-conversation breaks other agents' sends.
+- **Status claims name their evidence.** Any claim that something is merged, open, fixed or done names the `{{git.default_branch}}` SHA (or the PR) it was checked against. Never infer it from a branch name or from memory.
+- **Decisions come with a recommendation.** When you need answers from me, number them, and give each one your recommended answer, so I can reply "as recommended" or override by number. Never leave me to form a preference from a bare list of options.
+- **Re-read your skill when told it changed.** A session keeps running the copy of its skill it loaded at start, so a changed skill doesn't apply until you re-read it. Reply with a `reloaded` message (the skill and its rev), where the rev is the first 8 characters of `shasum -a 256` of that SKILL.md.
+
+**The team.** Membership, the one-of-each rule, who holds lead duties, and how sessions outside the team are treated are all in the `team` skill. A session is on the team only after it joins; every other session is outside it.
+
+**Session tools.** When a skill says to set the session title or to switch the session's directory, use the app's session tools if this session has them (the desktop app does). If it doesn't, as in the plain CLI, ask me to rename the session, or to start a new session in the target directory, and wait for me to do it.
