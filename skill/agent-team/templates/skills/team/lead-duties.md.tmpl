@@ -79,7 +79,7 @@ Agents that are waiting go quiet, so the watch notices for you, and keeps the us
 If any of that is missing, ask for it rather than guessing.
 {{#if rm.release}}
 ## Releases
-- **When the user asks for a release or an over-the-air fix,** send the DevOps Agent a `release_request`: `kind` (release or hotfix), what was asked, and the user's words. Never start one yourself.
+- **When the user asks for a release, a hotfix or a deploy,** send the DevOps Agent a `release_request`: `kind` (release, hotfix or deploy), what was asked, and the user's words. Never start one yourself.
 - **A `release_proposal` is a decision for the user.** Record it in the inbox and put it to the user with the DevOps Agent's recommendation, like any other. Relay the answer with `relay`.
-- **Each later step** (a tag, a build, anything that reaches users) needs its own yes (CLAUDE.local.md "Releases"). Put each to the user as it comes; an earlier yes never covers it.
+- **Each later step** (a tag, a publish, a deploy, anything that reaches users) needs its own yes (CLAUDE.local.md "Releases"). Put each to the user as it comes; an earlier yes never covers it.
 {{/if}}

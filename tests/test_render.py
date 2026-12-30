@@ -415,8 +415,8 @@ class NewRoles(unittest.TestCase):
         self.assertIn("goes to the lead as a `found` message", text)
 
 
-class ReleaseManagerAgent(unittest.TestCase):
-    """The DevOps Agent: off unless chosen; on the user's ask it proposes, prepares and tags a release."""
+class Releases(unittest.TestCase):
+    """Release work: off unless chosen; then the DevOps Agent ships by a playbook it writes with the user."""
 
     def install(self, on):
         repo = new_repo()
@@ -433,33 +433,48 @@ class ReleaseManagerAgent(unittest.TestCase):
             repo = self.install(on)
             skill = slurp(os.path.join(repo, ".agent-team/skills/a-team-devops-agent/SKILL.md"))   # the DevOps Agent, merging only
             self.assertNotIn("## A release, step by step", skill)
-            self.assertFalse(os.path.exists(os.path.join(repo, ".agent-team/skills/a-team-devops-agent/releases.py")))
+            self.assertFalse(os.path.exists(os.path.join(repo, ".agent-team/release")))
             self.assertNotIn("## Releases", slurp(os.path.join(repo, "CLAUDE.local.md")))
             types = set(json.load(open(os.path.join(repo, ".agent-team/skills/a-team/messages.schema.json")))["$defs"])
             self.assertFalse({"release_request", "release_proposal", "released"} & types)
 
-    def test_when_chosen_its_rules_and_skill_are_installed(self):
+
+    def test_when_chosen_the_playbook_and_the_rules_are_installed(self):
         repo = self.install(True)
+        path = os.path.join(repo, ".agent-team/release/playbook.md")
+        playbook = slurp(path)
+        for part in ("# Release playbook", "- Status: draft", "## Version", "## Changelog", "## Build",
+                     "| Step | Command | Reaches users? | Credentials from | How to undo |", "## Environments",
+                     "## Checks before a release", "## Approved"):
+            self.assertIn(part, playbook)
         skill = slurp(os.path.join(repo, ".agent-team/skills/a-team-devops-agent/SKILL.md"))
-        for rule in ("Join the team as `devops`", "A release starts only when the user asks",
-                     "move, delete or re-push a tag, or force-push", "submit to a store, publish, change a rollout or promote to users",
-                     "`git tag -a v<X.Y.Z> <merge SHA>", "Never tag anything but that merge commit",
-                     "`pubspec.yaml`", "`CHANGELOG.md`", ".agent-team/release/<version>.md"):
-            self.assertIn(rule, skill)
-        for rule in ("`gh release create v<X.Y.Z> --title \"<version>\" --notes-file <that file>`", "`step: recorded`",
-                     "**A build-number-only commit.**", "a PR titled `build: <version>+<N>` that changes nothing else",
-                     "with the exact command that repeats or resumes it"):
+        for rule in ("Join the team as `devops`", "## Setting up releases",
+                     "Until its Status line says `approved`, don't release or deploy anything",
+                     "**Read the project** before asking anything", "the name of the file or variable, never a value",
+                     "Never guess a command", "set `- Status: approved`", "is proposed to the user the same way, never just made",
+                     "A release starts only when the user asks", "move, delete or re-push a tag, or force-push",
+                     "`git tag -a <tag> <merge SHA>", "Never tag anything but that merge commit",
+                     "`gh release create <tag> --title \"<version>\" --notes-file <that file>`", "`step: recorded`",
+                     "Before each step the playbook marks as reaching users, ask the user",
+                     "A yes covers that one step, this one time", "never retry hoping it passes",
+                     "If a step isn't in the playbook, stop", "`kind: deploy`", "never relayed",
+                     ".agent-team/release/<version>.md", "with the exact command that repeats or resumes it"):
             self.assertIn(rule, skill)
         local = slurp(os.path.join(repo, "CLAUDE.local.md"))
-        for rule in ("## Releases", "**Tags are permanent.**", "An approval covers one step",
-                     "**Stores and production are mine.**", "`/a-team-devops-agent`", "**Release records.**",
-                     "or from a later commit that only raises the build number"):
+        for rule in ("## Releases", "**The release playbook** (`.agent-team/release/playbook.md`)",
+                     "Nothing ships until I've approved it", "**Tags are permanent.**", "An approval covers one step",
+                     "**Production is mine.**", "`/a-team-devops-agent`", "**Release records.**"):
             self.assertIn(rule, local)
-        self.assertNotIn("Jira release", local)                                  # a local board: no Jira release
+        for old in ("fastlane", "Shorebird", "TestFlight", "store build"):          # no tool or stack is assumed
+            self.assertNotIn(old, skill + local + playbook)
         self.assertIn("| DevOps Agent |", slurp(os.path.join(repo, ".agent-team/team/ROSTER.md")))
         self.assertIn("## Releases", slurp(os.path.join(repo, ".agent-team/skills/a-team/lead-duties.md")))
-        self.assertTrue(os.path.isdir(os.path.join(repo, ".agent-team/release")))
         self.assertEqual(git(repo, "status", "--porcelain"), "")
+        with open(path, "a") as f:                                               # the agent fills it in
+            f.write("\n- Approved: yes, ship it this way.\n")
+        actions, _ = run(dict(copy.deepcopy(EXAMPLE), release={"enabled": True}), repo)
+        self.assertEqual(actions[".agent-team/release/playbook.md"]["action"], "keep")   # an update never touches it
+        self.assertIn("yes, ship it this way", slurp(path))
 
     def test_a_release_request_is_answered_by_a_proposal_and_steps_reach_the_lead(self):
         repo = self.install(True)
@@ -492,69 +507,9 @@ class ReleaseManagerAgent(unittest.TestCase):
         self.assertEqual(open_for("Lead Agent")["waiting_on_others"], [])
         new("s-rm", "released", "--to", "Lead Agent", "version=1.4.0", "step=tagged", "platform=null",
             "detail=tag v1.4.0 at 9f8e7d6, pushed")
-
-    def test_a_mobile_release_builds_from_the_tag_and_hotfixes_go_through_staging(self):
-        repo = new_repo()
-        answers = copy.deepcopy(EXAMPLE)
-        answers["release"]["enabled"] = True
-        run(answers, repo)
-        skill = slurp(os.path.join(repo, ".agent-team/skills/a-team-devops-agent/SKILL.md"))
-        for rule in ("Each build is its own step", "A yes names one build number and never covers the next",
-                     "Build from the release tag, or from a later build-number-only commit (below), never from a branch",
-                     "**Both platforms on one build number.**", "build and upload iOS, then Android",
-                     "the Apple developer agreements are accepted", "`release-<version>-<platform>.log`",
-                     "Every store build is a **Shorebird release**",
-                     "`bundle exec fastlane ios beta`", "`bundle exec fastlane android internal`", "`fastlane/.env`",
-                     "## The store checklist", "never a new version", "Patch to staging first", "Promote on a second yes",
-                     "`v<X.Y.Z>-patch.<N>`", "ota_check.py v<X.Y.Z>"):
-            self.assertIn(rule, skill)
-        local = slurp(os.path.join(repo, "CLAUDE.local.md"))
-        self.assertIn("uploaded only to test tracks (TestFlight and Play internal testing)", local)
-        self.assertIn("**Both platforms, always.**", local)
-        self.assertIn("reaches everyone only on my second yes", local)
-        cfg = json.load(open(os.path.join(repo, ".agent-team/skills/a-team-devops-agent/ota.json")))
-        self.assertEqual(cfg["sdk_files"], [".tool-versions"])
-        answers["release"]["platforms"] = []                                    # a project that doesn't ship to stores
-        repo = new_repo()
-        run(answers, repo)
-        skill = slurp(os.path.join(repo, ".agent-team/skills/a-team-devops-agent/SKILL.md"))
-        self.assertNotIn("## Builds and test uploads", skill)
-        self.assertNotIn("Over-the-air", skill)
-        self.assertFalse(os.path.exists(os.path.join(repo, ".agent-team/skills/a-team-devops-agent/ota_check.py")))
-
-    def test_the_ota_check_refuses_anything_beyond_the_apps_own_code(self):
-        repo = new_repo()
-        answers = copy.deepcopy(EXAMPLE)
-        answers["release"]["enabled"] = True
-        run(answers, repo)
-        tool = os.path.join(repo, ".agent-team/skills/a-team-devops-agent/ota_check.py")
-        def commit(path, text="x\n"):
-            full = os.path.join(repo, path)
-            os.makedirs(os.path.dirname(full), exist_ok=True)
-            with open(full, "w") as f:
-                f.write(text)
-            git(repo, "add", "-f", path)
-            git(repo, "commit", "-qm", f"change {path}")
-        commit("lib/main.dart")
-        git(repo, "tag", "-a", "v1.4.0", "-m", "1.4.0")
-        commit("lib/cart.dart")
-        commit("lib/android/notes.dart")                                       # a Dart folder named android is fine
-        commit("assets/icon.png")
-        check = lambda: subprocess.run([sys.executable, tool, "v1.4.0", "HEAD", "--json"], cwd=repo,
-                                       capture_output=True, text=True)
-        r = check()
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertTrue(json.loads(r.stdout)["eligible"])
-        for path, why in (("ios/Runner/AppDelegate.swift", "native code"), ("android/app/build.gradle", "native code"),
-                          ("pubspec.lock", "dependencies"), (".tool-versions", "the SDK version"),
-                          ("packages/maps/android/src/Maps.kt", "a local plugin's native code")):
-            commit(path)
-            r = check()
-            self.assertEqual(r.returncode, 3, path)
-            self.assertTrue(any(x["path"] == path and why in x["why"] for x in json.loads(r.stdout)["refused"]), path)
-        r = subprocess.run([sys.executable, tool, "v9.9.9", "HEAD"], cwd=repo, capture_output=True, text=True)
-        self.assertEqual(r.returncode, 2)
-        self.assertIn("fetch tags first", r.stderr)
+        new("s-rm", "released", "--to", "Lead Agent", "version=1.4.0", "step=publish to the registry", "platform=null",
+            "detail=published")                                                 # a step named by the playbook
+        new("s-lead", "release_request", "--to", "DevOps Agent", "kind=deploy", "asked=staging", "words=Deploy it.")
 
 
 class Lanes(unittest.TestCase):

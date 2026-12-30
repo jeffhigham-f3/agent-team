@@ -661,7 +661,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
 <rect x="22" y="23" width="20" height="13" rx="3" fill="#1f1a2b"/><rect x="25" y="26.7" width="14" height="3.6" rx="1.8" fill="#60a5fa"/><path d="M28.5 32.8h7" stroke="#60a5fa" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>
 <circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><g fill="none" stroke="#1d4ed8" stroke-width="1.6"><circle cx="47.5" cy="46.5" r="1.8"/><circle cx="47.5" cy="56" r="1.8"/><circle cx="55" cy="49.5" r="1.8"/><path d="M47.5 48.3v5.9M55 51.3c0 3-3 3.5-5.8 4"/></g>
 </svg><div class="name"><h3>DevOps Agent</h3><span class="role-tag opt">Optional</span><span class="who">Merges PRs, ships releases</span><span class="cmd">/a-team-devops-agent</span></div></div>
-        <p class="bio">“I'm the only one who merges. I check that the review covers the exact commit, watch CI, and clean up branches once you say so. When release work is on, I also propose releases, tag them, build for the store test tracks and ship over-the-air hotfixes, each on your yes.”</p>
+        <p class="bio">“I'm the only one who merges. I check that the review covers the exact commit, watch CI, and clean up branches once you say so. When release work is on, I also learn how your project ships, then release and deploy it, each step on your yes.”</p>
         <ul><li>Merges only the reviewed commit</li><li>Reports CI failures at once</li><li>Batches branch and worktree cleanup</li><li class="no">Deletes anything before you approve</li></ul>
       </div>
       <div class="card persona">
@@ -1053,7 +1053,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
     <h1>Technical overview</h1>
     <p class="lede">The framework is a Claude Code skill plus a renderer. It turns your interview answers and a set of templates into skills, rules and small Python tools inside your project, all git-excluded. The agents coordinate through those tools and typed messages.</p>
     <div class="facts">
-      <div class="fact"><b class="mono">10</b><span>Python tools with every option on, standard library only</span></div>
+      <div class="fact"><b class="mono">9</b><span>Python tools with every option on, standard library only</span></div>
       <div class="fact"><b class="mono">43</b><span>message types in one schema</span></div>
       <div class="fact"><b class="mono">17</b><span>areas of interview answers</span></div>
       <div class="fact"><b class="mono">3.9+</b><span>Python, nothing to install</span></div>
@@ -1595,9 +1595,9 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
         <p><code>open</code> lists what each agent was asked and hasn't answered, and what it's waiting on. <code>stalled</code> is the Lead's watch: a nudge for a stuck agent, then one line for you, printed only when something changes.</p>
       </div>
       <div class="card mini">
-        <div class="tname">jira.py · ota_check.py</div><h3>Jira, and over-the-air checks</h3>
-        <p>With a Jira board, the PM uses <code>jira.py</code> in place of <code>board.py</code>: issues by key, and moves by column. <code>ota_check.py</code> refuses a hotfix that touches anything but the app's own code, so it ships as a store release instead.</p>
-        <p class="small">With release work on, each tag gets a GitHub release with its changelog section. iOS and Android share one build number, and both are checked before either is built.</p>
+        <div class="tname">jira.py · the release playbook</div><h3>Jira, and releases</h3>
+        <p>With a Jira board, the PM uses <code>jira.py</code> in place of <code>board.py</code>: issues by key, and moves by column. With release work on, the DevOps Agent reads the project, asks how it ships, and writes a release playbook you approve: the version, the build, and each publish or deploy step.</p>
+        <p class="small">With release work on, each tag gets a GitHub release with its changelog section.</p>
       </div>
     </div>
   </section>
@@ -1809,7 +1809,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
             <tr><td>Code Review Agent</td><td>Reviews each diff against its plan</td><td><span class="tier hi">Opus</span></td><td><span class="tier hi">high</span></td></tr>
             <tr><td>Design Agent</td><td>Designs and the design system</td><td><span class="tier mid">Sonnet</span></td><td><span class="tier mid">medium</span></td></tr>
             <tr><td>DevOps Agent</td><td>PR state, CI, merges</td><td><span class="tier lo">Haiku</span></td><td><span class="tier lo">low</span></td></tr>
-            <tr><td>DevOps Agent, release work on</td><td>Releases, store builds, hotfixes</td><td><span class="tier mid">Sonnet</span></td><td><span class="tier mid">medium</span></td></tr>
+            <tr><td>DevOps Agent, release work on</td><td>Releases and deploys</td><td><span class="tier mid">Sonnet</span></td><td><span class="tier mid">medium</span></td></tr>
           </tbody>
         </table>
       </div>

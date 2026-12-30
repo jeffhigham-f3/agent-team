@@ -1,20 +1,16 @@
 ## Releases
 
-- **Only the DevOps Agent prepares and tags releases,** and only when I ask for one. No other agent bumps the version, writes a release's changelog section or creates a tag.
+- **Only the DevOps Agent releases and deploys,** and only when I ask. No other agent bumps the version, writes a release's changelog section, creates a tag, publishes or deploys.
 - **What's in a release is my call.** The DevOps Agent proposes the version, the items and what's left out, with its reasons; I decide.
-- **Versions** are `MAJOR.MINOR.PATCH`, with a build number where the platform needs one (`{{release.version_file}}`):
+- **The release playbook** (`{{paths.release_rel}}/playbook.md`) says how this project ships: where the version lives, the tag format, the changelog, the build, and each publish or deploy step. The DevOps Agent writes it with me. Nothing ships until I've approved it, and it changes only on my yes.
+- **Versions** follow the playbook. Unless it says otherwise, they're `MAJOR.MINOR.PATCH`:
   - **major:** a breaking change, or a change I call major;
   - **minor:** new features;
   - **patch:** fixes only.
-
-  The build number goes up by one on every build, and never resets.
-- **A release is a tag** on `{{git.default_branch}}`, `{{release.tag_prefix}}X.Y.Z`, annotated, on the merged commit of its release PR. There are no release branches. A fix after the tag lands on `{{git.default_branch}}` like any other change, and ships in the next tag.
+- **A release is a tag** on `{{git.default_branch}}`, in the playbook's format, annotated, on the merged commit of its release PR. There are no release branches. A fix after the tag lands on `{{git.default_branch}}` like any other change, and ships in the next tag.
 - **Tags are permanent.** No agent moves, deletes or re-pushes a tag, or force-pushes to make one fit. A wrong tag is fixed by a new version.
-- **The release PR** holds only the version, the `{{release.changelog}}` section and the release notes. It goes through the usual merge path{{#if agents.devops}} (the DevOps Agent merges it){{/if}}; it never carries code.
-- **Approvals.** I approve, in the DevOps Agent's session or relayed by the lead, each of these separately: the release proposal, the tag, every build or upload, and every step that reaches users. An approval covers one step; it never carries over to the next one.
-- **Release records.** Every release gets a GitHub release, made from its tag with its `{{release.changelog}}` section, right after the tag. The DevOps Agent makes the GitHub release.
-{{#if release.mobile}}- **Store builds** are built from the release tag, or from a later commit that only raises the build number, uploaded only to test tracks ({{#if release.ios}}TestFlight{{/if}}{{#if release.ios}}{{#if release.android}} and {{/if}}{{/if}}{{#if release.android}}Play internal testing{{/if}}), and each needs my yes.{{#if release.shorebird}} Every store build is a Shorebird release, so it can take an over-the-air patch later.{{/if}}
-{{#if release.ios}}{{#if release.android}}- **Both platforms, always.** Every build and upload covers iOS and Android together, on the same version and build number. If one platform can't be built, the other waits, and the DevOps Agent tells me why.
-{{/if}}{{/if}}{{/if}}{{#if release.shorebird}}- **Over-the-air hotfixes** (Shorebird) carry only the app's own code and assets, to a release already in the stores. A hotfix is "patch N" on that release, never a new version: tagged `{{release.tag_prefix}}X.Y.Z-patch.N` and listed under that release in `{{release.changelog}}`. Anything else (native code, plugins, dependencies, the SDK version) needs a store patch release instead. A patch goes to the staging track first, and reaches everyone only on my second yes.
-{{/if}}- **Stores and production are mine.** No agent submits for review, publishes, changes a rollout, or promotes to users without my yes for that step.
-- **Credentials** for signing, stores and build tools stay in git-ignored files or the environment. They're never printed, pasted into a message, or committed.
+- **The release PR** holds only the version, the changelog section and the release notes. It goes through the usual merge path{{#if agents.devops}} (the DevOps Agent merges it){{/if}}; it never carries code.
+- **Approvals.** I approve, in the DevOps Agent's session or relayed by the lead, each of these separately: the release proposal, the tag, and every step the playbook marks as reaching users. An approval covers one step; it never carries over to the next one.
+- **Release records.** Every release gets a GitHub release, made from its tag with its changelog section, right after the tag. The DevOps Agent makes it.
+- **Production is mine.** No agent publishes, deploys to production, changes a rollout, or promotes to users without my yes for that step.
+- **Credentials** for signing, registries, stores and servers stay in git-ignored files or the environment. They're never printed, pasted into a message, or committed.

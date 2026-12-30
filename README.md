@@ -32,7 +32,7 @@
 | <img src="docs/images/avatar-pm.svg" width="48" height="48" alt=""><br>**Product Manager** (core) | Writes the stories, keeps the board, and hands each Builder one item at a time. | `/a-team-product-manager-agent` |
 | <img src="docs/images/avatar-builder.svg" width="48" height="48" alt=""><br>**Builder** (core) | Plans one item, builds it in its own worktree, and opens the PR. Start one per item. | `/a-team-builder-agent` |
 | <img src="docs/images/avatar-code-review.svg" width="48" height="48" alt=""><br>**Code Review** | Checks every code PR against the plan you approved. Sends problems back; never fixes them. | `/a-team-code-review-agent` |
-| <img src="docs/images/avatar-devops.svg" width="48" height="48" alt=""><br>**DevOps** | The only agent that merges. Watches CI, cleans up, and ships releases when you ask. | `/a-team-devops-agent` |
+| <img src="docs/images/avatar-devops.svg" width="48" height="48" alt=""><br>**DevOps** | The only agent that merges. Watches CI, cleans up, and releases or deploys when you ask. | `/a-team-devops-agent` |
 | <img src="docs/images/avatar-design.svg" width="48" height="48" alt=""><br>**Design** | Turns requests into first drafts in Claude Design, then checks the built UI against them. | `/a-team-design-agent` |
 
 Each agent keeps to its own role. When a request needs one that isn't running, the agent tells you with a ⚠️ warning instead of quietly doing that work itself.
@@ -65,7 +65,7 @@ No code is written before you approve the plan, and nothing merges unless the Co
 | Each agent's start | Decide product or design for you |
 | Each item as ready, and each Builder's plan | Fix out-of-scope work inside the current item |
 | Deletions, force-pushes and production writes | Merge, unless it's the DevOps Agent |
-| Every release, tag and store build | Touch your physical devices |
+| Every release, tag, publish and deploy | Touch your physical devices |
 | Shared or published designs | Commit the team's files to your project |
 
 You answer in one place, the Lead's status update, and the Lead passes your words on. Deletions, force-pushes and production writes are the exception: you type those approvals in the session of the agent doing the work.

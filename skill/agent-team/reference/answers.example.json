@@ -63,26 +63,7 @@
     }
   },
   "release": {
-    "enabled": false,
-    "version_file": "pubspec.yaml",
-    "changelog": "CHANGELOG.md",
-    "tag_prefix": "v",
-    "platforms": [
-      "ios",
-      "android"
-    ],
-    "build": "fastlane",
-    "fastlane": {
-      "ios_test_lane": "beta",
-      "android_test_lane": "internal"
-    },
-    "ota": "shorebird",
-    "sdk_files": [
-      ".tool-versions"
-    ],
-    "env_files": [
-      "fastlane/.env"
-    ]
+    "enabled": false
   },
   "docs": {
     "board": "docs/product/BOARD.md",

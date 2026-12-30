@@ -1058,7 +1058,8 @@
         "kind": {
           "enum": [
             "release",
-            "hotfix"
+            "hotfix",
+            "deploy"
           ]
         },
         "asked": {
@@ -1090,7 +1091,7 @@
       "x-re": "optional",
       "x-example": {
         "kind": "release",
-        "asked": "the next store release",
+        "asked": "the next release",
         "words": "Let's cut a release with what's shipped."
       },
       "x-when": [
@@ -1190,14 +1191,8 @@
           "minLength": 1
         },
         "step": {
-          "enum": [
-            "prepared",
-            "tagged",
-            "recorded",
-            "uploaded",
-            "patched",
-            "promoted"
-          ]
+          "type": "string",
+          "minLength": 1
         },
         "platform": {
           "type": [
