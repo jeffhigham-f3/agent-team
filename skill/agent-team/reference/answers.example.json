@@ -54,6 +54,7 @@
   },
   "board": {
     "kind": "local",
+    "tool": null,
     "jira": {
       "project": null,
       "statuses": null,

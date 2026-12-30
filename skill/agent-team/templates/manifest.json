@@ -103,6 +103,12 @@
       "out": ".agent-team/release/playbook.md",
       "when": "rm.release",
       "mode": "once"
+    },
+    {
+      "template": "skills/product-manager-agent/board-playbook.md.tmpl",
+      "out": ".agent-team/team/board-playbook.md",
+      "when": "pm.board_other",
+      "mode": "once"
     }
   ],
   "copy": [

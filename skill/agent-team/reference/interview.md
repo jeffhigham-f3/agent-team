@@ -72,7 +72,8 @@ Each detected command already includes the stack's runner: the lockfile's tool f
 
 | Key | Question | Detection |
 |---|---|---|
-| `board.kind` | Where does the Product Manager Agent keep the board: `local` (item files in the repo, a generated board, `board.py`) or `jira` (a Jira project, `jira.py`)? | `jira` if the project's CLAUDE.md or docs say status lives in Jira; else `local` |
+| `board.kind` | Where does the Product Manager Agent keep the board: `local` (item files in the repo, a generated board, `board.py`), `jira` (a Jira project, `jira.py`), `github` (this repo's GitHub Issues, through `gh`), or `other` (another tool, through a board playbook the agent writes with the user)? | `jira` or `github` if the project's CLAUDE.md or docs say status lives there; else `local` |
+| `board.tool` | Only for `other`: the tool's name, such as Trello or Linear | ask |
 | `board.jira.project` | Only for `jira`: the project key, such as `APP` | from the project's docs, else ask |
 | `board.jira.statuses` | Only for `jira`: the Jira status each column maps to (`backlog`, `todo`, `in_progress`, `in_review`, `blocked`, `done`); Backlog and To Do may share one | `Backlog`, `To Do`, `In Progress`, `In Review`, `Blocked`, `Done`; confirm with `jira.py check` after install |
 | `board.jira.backlog` | Only for `jira`: is Backlog its own Jira status (`status`), or To Do issues that aren't in a sprint (`no_sprint`)? | `no_sprint` when the project has no Backlog status but uses sprints; else `status` |

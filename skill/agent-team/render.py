@@ -247,9 +247,21 @@ def load_msg_module():
     return module
 
 
+BOARD_KINDS = ("local", "jira", "github", "other")
+
+
+def item_prefix(ctx):
+    """What an item's id starts with on this board, or None where the board playbook names items."""
+    if truthy(ctx.get("board.jira")):
+        return ctx.get("board.jira_project")
+    if truthy(ctx.get("board.github")):
+        return "GH"
+    return None if truthy(ctx.get("board.other")) else "ITEM"
+
+
 def item_pattern(ctx):
-    key = ctx.get("board.jira_project") if truthy(ctx.get("board.jira")) else "ITEM"
-    return f"^{re.escape(key)}-[0-9]+$"
+    prefix = item_prefix(ctx)
+    return f"^{re.escape(prefix)}-[0-9]+$" if prefix else "^[A-Za-z0-9._-]+$"
 
 
 def message_schema(ctx):
@@ -377,14 +389,19 @@ def derive(answers, target):
     ctx["paths.release"] = os.path.join(root, "release")
     ctx["paths.release_rel"] = os.path.join(ROOT_REL, "release")
 
-    # Where the board lives: the local file board (board.py), or a Jira project
-    # (jira.py). Either way only the Product Manager Agent writes status.
+    # Where the board lives: the local file board (board.py), a Jira project
+    # (jira.py), GitHub Issues (gh), or another tool the board playbook describes. Either way only the Product Manager Agent writes status.
     kind = (get("board.kind") or "local").lower()
-    if kind not in ("local", "jira"):
-        raise ValueError("board.kind must be local or jira")
-    ctx["board.local"], ctx["board.jira"] = kind == "local", kind == "jira"
-    ctx["pm.board_local"] = ctx["agents.product_manager"] and ctx["board.local"]
-    ctx["pm.board_jira"] = ctx["agents.product_manager"] and ctx["board.jira"]
+    if kind not in BOARD_KINDS:
+        raise ValueError(f"board.kind must be one of {list(BOARD_KINDS)}")
+    for k in BOARD_KINDS:
+        ctx[f"board.{k}"] = kind == k
+        ctx[f"pm.board_{k}"] = ctx["agents.product_manager"] and kind == k
+    ctx["board.remote"] = kind != "local"                  # status lives in a tool, not in repo files
+    ctx["board.tool"] = (get("board.tool") or "").strip()
+    if kind == "other" and not ctx["board.tool"]:
+        raise ValueError("board.kind other needs board.tool (the tool's name, such as Trello)")
+    ctx["board.name"] = {"local": "the board", "jira": "Jira", "github": "GitHub Issues"}.get(kind) or ctx["board.tool"]
     ctx["board.jira_project"] = get("board.jira.project") or ""
     if ctx["board.jira"] and not ctx["board.jira_project"]:
         raise ValueError("board.kind jira needs board.jira.project (the project key, such as APP)")
@@ -407,7 +424,7 @@ def derive(answers, target):
     ctx["board.jira_statuses_inline"] = "; ".join(f"{label}: `{statuses[key]}`" for key, label in JIRA_COLUMNS)
     ctx["board.jira_env_file"] = get("board.jira.env_file") or ""
     ctx["board.jira_tool"] = os.path.join(root, "skills", "a-team-product-manager-agent", "jira.py")
-    ctx["item.example"] = (ctx["board.jira_project"] if ctx["board.jira"] else "ITEM") + "-n"
+    ctx["item.example"] = (item_prefix(ctx) + "-n") if item_prefix(ctx) else "<item id>"
     ctx["docs.edit_rules"] = get("docs.edit_rules") or (
         "the board may be edited directly for status changes; new or reworded items, "
         "the spec and the decisions log are propose-only")
