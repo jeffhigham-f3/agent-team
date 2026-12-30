@@ -12,6 +12,7 @@ python3 -m unittest tests.test_render                                           
 python3 -m unittest tests.test_render.BoardTool                                   # one class
 python3 -m unittest tests.test_render.TemplateEngine.test_vars_and_blocks         # one test
 python3 docs/images/build.py                                                      # redraw the README's images
+python3 demo/build.py                                                             # refresh the demo's installed files
 
 # See what an install would write, without writing it (--target is any git repo's root)
 python3 skill/agent-team/render.py --answers skill/agent-team/reference/answers.example.json --target <repo> --dry-run --show-sections
@@ -39,6 +40,8 @@ python3 skill/agent-team/render.py --answers skill/agent-team/reference/answers.
 
 **The docs are tested against the code.** Changing agents, shared skills, message types, tools or answer areas usually means updating `README.md`, `presentation/index.html` and `presentation/message-map.html`. The README's images are drawn from the robots in `presentation/index.html`.
 
+**The demo is a real install, kept current.** `demo/packing-list/` is a small app with the team's files installed and committed. After any change to what the installer writes, run `python3 demo/build.py` and commit the result; a test fails until you do. Never edit those files by hand, and never start a team agent or follow the demo's `CLAUDE.local.md` while working in this repo.
+
 ## Changes
 - **Every change is a pull request** from a branch named by its Conventional Commits type (`feat/`, `fix/`, `docs/`, `test/`, `refactor/`, `chore/`). One concern per PR. Never push to `main`.
 - **The description says** what changed and why, what a team will notice after its next `/agent-team update` (or "nothing visible"), and the test run.
@@ -55,7 +58,7 @@ python3 skill/agent-team/render.py --answers skill/agent-team/reference/answers.
 - The changelog's newest heading matches `VERSION`; a test checks it.
 
 ## Conventions
-- **The standard library only,** Python 3.9 or later.
+- **The standard library only,** Python 3.9 or later. The demo's app, `demo/packing-list`, is the exception: it uses npm packages. After changing the app, run its lint, format check, tests and build.
 - **One home per rule.** Each rule a team follows is written in exactly one template; others point to it. A new template or tool is listed in `templates/manifest.json`.
 - **The message schema is the single source of truth** for messages. Adding a type or an optional field keeps `v: 1`; making a field required, or removing one, is `v: 2`. Every type needs an `x-example` that validates.
 - **Generic by construction.** Every value comes from the install's answers, through `{{key}}` and `{{#if}}`. A new answers key needs a row in `reference/interview.md` and an entry in `reference/answers.example.json`; a test checks both.

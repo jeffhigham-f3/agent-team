@@ -1,0 +1,111 @@
+{
+  "project": {
+    "name": "Packing List"
+  },
+  "team": {
+    "alias": "Packing List Team"
+  },
+  "agents": {
+    "lead": true,
+    "product_manager": true,
+    "design": true,
+    "devops": true,
+    "builder": true,
+    "reviewer": true
+  },
+  "deciders": {
+    "product": "the user",
+    "design": "the user"
+  },
+  "git": {
+    "remote": "origin",
+    "default_branch": "main",
+    "gh_account": "your-github-account",
+    "branch_prefixes": [
+      "feat/",
+      "fix/",
+      "docs/",
+      "chore/",
+      "refactor/"
+    ],
+    "merge_style": "squash",
+    "never_push": [
+      "main"
+    ],
+    "ci": "runs"
+  },
+  "worktrees": {
+    "dir": "../packing-list-worktrees",
+    "copy": [
+      "CLAUDE.local.md",
+      ".claude/settings.local.json"
+    ],
+    "copy_for_device_check": [],
+    "setup": "npm ci"
+  },
+  "gates": {
+    "lint": "npm run lint",
+    "test": "npm test",
+    "format": "npm run format:check",
+    "extra": "npm run build"
+  },
+  "board": {
+    "kind": "local",
+    "tool": null,
+    "jira": {
+      "project": null,
+      "statuses": null,
+      "env_file": null,
+      "backlog": null,
+      "board_id": null
+    }
+  },
+  "release": {
+    "enabled": true
+  },
+  "docs": {
+    "board": "docs/product/BOARD.md",
+    "spec": "none",
+    "decisions": "none",
+    "stories": "none",
+    "personas": "docs/product/PERSONAS.md",
+    "items_dir": "docs/product/items/",
+    "edit_rules": null
+  },
+  "design": {
+    "tool": "claude-design",
+    "claude": {
+      "design_system": "none"
+    },
+    "mirror_dir": "none",
+    "tokens_source": "none",
+    "system_source": "none",
+    "system_copy_dir": "design-system/",
+    "pull_quiet_minutes": 10,
+    "registry": "none"
+  },
+  "process": {
+    "plan_first": true,
+    "one_at_a_time": true,
+    "start_paused": true
+  },
+  "review": {
+    "level": "medium"
+  },
+  "qa": {
+    "platforms": [
+      "web"
+    ]
+  },
+  "stop_and_ask": {
+    "extra": []
+  },
+  "never_relay": {
+    "extra": []
+  },
+  "watch": {
+    "agent_minutes": 15,
+    "user_minutes": 30,
+    "sweep_minutes": 20
+  }
+}

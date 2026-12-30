@@ -1,0 +1,6 @@
+{
+  "project": "Packing List",
+  "board": "docs/product/BOARD.md",
+  "items_dir": "docs/product/items/",
+  "id_prefix": "ITEM"
+}

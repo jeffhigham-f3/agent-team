@@ -135,6 +135,7 @@ Two agents adapt to your project instead of assuming a tool:
 
 ## Learn more
 
+- **[See an installed team](demo/README.md):** a small app with all six agents installed and every file filled in, plus how to run it yourself.
 - **The full presentation:** the story behind this, the message flows and the architecture. Clone the repo and open `presentation/index.html` in a browser.
 - **[Changelog](CHANGELOG.md):** what each version changed for a team.
 - **Contributing:** the rules, the commands and how the pieces fit together are in [CLAUDE.md](CLAUDE.md).
