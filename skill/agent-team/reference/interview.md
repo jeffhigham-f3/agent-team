@@ -21,7 +21,7 @@ Dependencies the installer states in its plan:
 - **No DevOps Agent:** the user merges, and builders hand PRs to the user instead.
 - **No Code Review Agent:** PRs merge without an agent code review, and the merge request carries no `Reviewed:` line.
 - **No Product Manager Agent:** the user assigns builders directly.
-- **DevOps Agent without `release.enabled`** (the default): no agent tags or prepares releases; the user does, and CLAUDE.local.md has no Releases section.
+- **DevOps Agent without `release.enabled`** (the default): no agent releases or deploys; the user does, and CLAUDE.local.md has no Releases section.
 
 ## 2. Project and roles
 
@@ -129,14 +129,4 @@ Asked only when `agents.devops` is yes.
 
 | Key | Question | Detection |
 |---|---|---|
-| `release.enabled` | Should the DevOps Agent also propose, prepare and tag releases, on the user's ask? | no: offer it when the project ships versioned releases, such as store apps or packages |
-| `release.version_file` | Which file holds the app's version? | `pubspec.yaml` for a Dart app, `package.json` for JavaScript, `pyproject.toml` for Python; else ask |
-| `release.changelog` | Where does each release's changelog section go? | `CHANGELOG.md`; created at the first release if it doesn't exist |
-| `release.tag_prefix` | What comes before the version in a tag (`v` makes `v1.4.0`)? | the prefix of the newest existing version tag, else `v` |
-| `release.platforms` | Which store platforms does it ship to (`ios`, `android`), if any? Leave it empty for a project that doesn't ship to stores | the platform folders in the repo root |
-| `release.build` | How are store builds made and uploaded? Only `fastlane` is supported | `fastlane` when a `fastlane/` folder or `Fastfile` exists |
-| `release.fastlane.ios_test_lane` | The fastlane lane that builds and uploads to TestFlight | the iOS lane in the Fastfile that uploads to TestFlight, else `beta` |
-| `release.fastlane.android_test_lane` | The fastlane lane that builds and uploads to Play internal testing | the Android lane that uploads to the internal track, else `internal` |
-| `release.ota` | Over-the-air hotfixes: `shorebird` or `none` | `shorebird` when `shorebird.yaml` exists |
-| `release.sdk_files` | Only with `shorebird`: the files that pin the SDK version, such as a version manager's file in the repo root. A change to one needs a store release, never an over-the-air patch | the version-manager files found in the repo root |
-| `release.env_files` | The git-ignored files the lanes read their signing and store credentials from. Never read their values aloud | git-ignored env or key files the Fastfile names |
+| `release.enabled` | Should the DevOps Agent also release and deploy, on the user's ask? It then learns how this project ships and writes a release playbook with the user, before its first release | no: offer it when the project has version tags, a changelog, or a publish or deploy script |

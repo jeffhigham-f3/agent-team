@@ -52,11 +52,6 @@
       "when": "agents.reviewer"
     },
     {
-      "template": "skills/devops-agent/ota.json.tmpl",
-      "out": ".agent-team/skills/a-team-devops-agent/ota.json",
-      "when": "rm.shorebird"
-    },
-    {
       "template": "skills/team/SKILL.md.tmpl",
       "out": ".agent-team/skills/a-team/SKILL.md",
       "when": "team.enabled"
@@ -101,6 +96,12 @@
       "template": "team/inbox.md.tmpl",
       "out": ".agent-team/team/inbox.md",
       "when": "team.enabled",
+      "mode": "once"
+    },
+    {
+      "template": "skills/devops-agent/playbook.md.tmpl",
+      "out": ".agent-team/release/playbook.md",
+      "when": "rm.release",
       "mode": "once"
     }
   ],
@@ -149,11 +150,6 @@
       "src": "skills/code-review-agent/review.py",
       "out": ".agent-team/skills/a-team-code-review-agent/review.py",
       "when": "agents.reviewer"
-    },
-    {
-      "src": "skills/devops-agent/ota_check.py",
-      "out": ".agent-team/skills/a-team-devops-agent/ota_check.py",
-      "when": "rm.shorebird"
     }
   ],
   "claude_local": {

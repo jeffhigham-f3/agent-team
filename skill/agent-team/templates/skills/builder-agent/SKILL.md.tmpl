@@ -11,7 +11,7 @@ This session is a Builder Agent. It builds one board item in its own worktree an
 Yours: building one item in its worktree, with its plan, tests and PR. Everything else belongs to another role (CLAUDE.local.md "Lanes"). When a request needs one of these, run `python3 {{team.tool}} need <role> --for "<what was asked>"` and follow what it says:
 - creating or changing a user experience with no approved design for it: `need designer`;
 - landing a PR: the merge, CI watch and cleanup: `need devops`;
-- a release of any kind: **strongly recommend** the DevOps Agent's release work, and never tag, build for a store or publish yourself: `need release`;
+- a release of any kind: **strongly recommend** the DevOps Agent's release work, and never tag, publish or deploy yourself: `need release`;
 - writing or changing stories or acceptance criteria: `need pm`;
 - reviewing your own PR: `need review`.
 An override covers only the request it answers, and the next one warns again.

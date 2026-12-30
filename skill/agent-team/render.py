@@ -372,30 +372,10 @@ def derive(answers, target):
         value = get(f"watch.{key}")
         ctx[f"watch.{key}"] = int(value) if str(value or "").isdigit() and int(value) > 0 else default
 
-    # Releases (the DevOps Agent's release work): what a release changes in the repo,
-    # and how its tags are named. A tag is the release; there are no release branches.
-    ctx["release.version_file"] = get("release.version_file") or "pubspec.yaml"
-    ctx["release.changelog"] = get("release.changelog") or "CHANGELOG.md"
-    ctx["release.tag_prefix"] = get("release.tag_prefix") or "v"
+    # Releases: how a project ships is in its release playbook, which the
+    # DevOps Agent writes with the user. The install only turns release work on.
     ctx["paths.release"] = os.path.join(root, "release")
     ctx["paths.release_rel"] = os.path.join(ROOT_REL, "release")
-    # A mobile app's store builds (fastlane lanes per platform) and over-the-air
-    # hotfixes (Shorebird). Each is optional; the skill names only what's set.
-    platforms = [p.lower() for p in _list(get("release.platforms"))]
-    ctx["release.ios"], ctx["release.android"] = "ios" in platforms, "android" in platforms
-    ctx["release.mobile"] = ctx["release.ios"] or ctx["release.android"]
-    ctx["release.ios_lane"] = get("release.fastlane.ios_test_lane") or "beta"
-    ctx["release.android_lane"] = get("release.fastlane.android_test_lane") or "internal"
-    ctx["release.fastlane"] = ctx["release.mobile"] and (get("release.build") or "fastlane") == "fastlane"
-    ota = (get("release.ota") or "none").lower()
-    if ota not in ("shorebird", "none"):
-        raise ValueError("release.ota must be shorebird or none")
-    ctx["release.shorebird"] = ctx["release.mobile"] and ota == "shorebird"
-    env = _list(get("release.env_files"))
-    ctx["release.env_inline"] = _join_and(_ticks(env)) if env else "the git-ignored files the lanes read"
-    ctx["rm.shorebird"] = ctx["rm.release"] and ctx["release.shorebird"]
-    ctx["release.sdk_files_json"] = json.dumps(_list(get("release.sdk_files")))
-    ctx["release.ota_tool"] = os.path.join(root, "skills", "a-team-devops-agent", "ota_check.py")
 
     # Where the board lives: the local file board (board.py), or a Jira project
     # (jira.py). Either way only the Product Manager Agent writes status.
@@ -559,7 +539,7 @@ def plan_file(plan, target, state, rel, content, mode="managed", executable=Fals
         return
     current = read(path)
     if mode == "once":
-        plan.add(path=rel, action="keep", detail="created once; maintained by the Lead Agent")
+        plan.add(path=rel, action="keep", detail="created once; kept by its agent from then on")
         plan.state["files"][rel] = recorded or sha(current)
         return
     if current == content:
