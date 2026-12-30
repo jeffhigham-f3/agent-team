@@ -901,7 +901,7 @@ class JiraBoard(unittest.TestCase):
         self.assertIn("Only the Product Manager Agent writes to Jira.", local)
         self.assertNotIn("board-pending.md", local)
         builder = slurp(os.path.join(self.repo, ".agent-team/skills/a-team-builder-agent/SKILL.md"))
-        self.assertIn("feat/<KEY>-<slug>", builder)
+        self.assertIn("feat/<item id>-<slug>", builder)
         self.assertNotIn("docs/product/items/", slurp(os.path.join(self.repo, ".agent-team/skills/a-team-devops-agent/SKILL.md")))
         self.assertEqual(git(self.repo, "status", "--porcelain"), "")
 
@@ -1018,6 +1018,107 @@ class JiraBoard(unittest.TestCase):
             answers = copy.deepcopy(EXAMPLE)
             answers["board"] = {"kind": "jira", "jira": {"project": None}}
             render.build_plan(answers, new_repo())
+
+
+class BoardKinds(unittest.TestCase):
+    """board.kind github and other: GitHub Issues through gh, or another tool through a board playbook."""
+
+    def install(self, **board):
+        repo = new_repo()
+        answers = copy.deepcopy(EXAMPLE)
+        answers["board"] = board
+        actions, _ = run(answers, repo)
+        self.answers = answers
+        read = lambda rel: slurp(os.path.join(repo, rel))
+        for dirpath, _, files in os.walk(os.path.join(repo, ".agent-team")):
+            for name in files:
+                self.assertNotIn("{{", slurp(os.path.join(dirpath, name)), name)
+        self.assertEqual(git(repo, "status", "--porcelain"), "")
+        return repo, read
+
+    def tools(self, repo):
+        tools = os.path.join(repo, ".agent-team/skills/a-team")
+        for persona, session in (("lead", "s-lead"), ("product_manager", "s-pm"), ("builder", "s-b1")):
+            subprocess.run([sys.executable, os.path.join(tools, "team.py"), "join", persona, "--session", session],
+                           cwd=repo, capture_output=True, text=True, check=True, env=AGENT_ENV)
+        return lambda item: subprocess.run(
+            [sys.executable, os.path.join(tools, "msg.py"), "new", "assign", "--to", "Builder Agent 1", "--item", item,
+             "story_path=https://example.com/" + item, "plan_path=null", "--session", "s-pm"],
+            cwd=repo, capture_output=True, text=True, env=AGENT_ENV).returncode
+
+    def test_github_issues_are_the_board_through_gh(self):
+        repo, read = self.install(kind="github")
+        pm = os.path.join(repo, ".agent-team/skills/a-team-product-manager-agent")
+        self.assertFalse(os.path.exists(os.path.join(pm, "board.py")))             # no script: gh does it
+        self.assertFalse(os.path.exists(os.path.join(pm, "jira.py")))
+        local = read("CLAUDE.local.md")
+        for rule in ("**The board is this repo's GitHub Issues.**", "one `status:` label", "Issue 12 is named `GH-12` everywhere",
+                     "`feat/GH-12-<slug>`", "says `Refs #12`, never `Closes` or `Fixes`",
+                     "`gh issue create --title \"<title>\" --body-file <file> --label type:<type>,status:backlog`",
+                     "`gh issue edit <n> --remove-label status:<old> --add-label status:<new>`", "`gh issue close <n>`",
+                     "Only the Product Manager Agent writes to GitHub Issues.", "**Moves land at once.**"):
+            self.assertIn(rule, local)
+        for other in ("board-pending.md", "board.py", "jira.py", "Jira"):
+            self.assertNotIn(other, local)
+        skill = read(".agent-team/skills/a-team-product-manager-agent/SKILL.md")
+        self.assertIn("ask the user before creating it (`gh label create`)", skill)
+        self.assertIn("`--item` the item's id, and `story_path` its link in GitHub Issues", skill)
+        self.assertNotIn("board.py", skill)
+        self.assertIn("Each story, epic, bug and task is a GitHub issue in this repo",
+                      read(".agent-team/skills/a-team-product-manager-agent/artifacts.md"))
+        self.assertIn("`feat/<item id>-<slug>` branch", read(".agent-team/skills/a-team-builder-agent/SKILL.md"))
+        self.assertNotIn("docs/product/items/", read(".agent-team/skills/a-team-devops-agent/SKILL.md"))
+        assign = self.tools(repo)
+        self.assertEqual(assign("GH-8"), 0)
+        self.assertNotEqual(assign("ITEM-8"), 0)
+        self.assertNotEqual(assign("#8"), 0)
+        self.assertIn("[--item GH-n]", read(".agent-team/skills/a-team/SKILL.md"))
+        plan = subprocess.run([sys.executable, os.path.join(repo, ".agent-team/skills/a-team-builder-agent/plan.py"),
+                               "new", "GH-8", "--branch", "feat/GH-8-cart"], cwd=repo, capture_output=True, text=True, env=AGENT_ENV)
+        self.assertEqual(plan.returncode, 0, plan.stderr)
+
+    def test_another_tool_goes_through_a_board_playbook_the_user_approves(self):
+        repo, read = self.install(kind="other", tool="Trello")
+        path = ".agent-team/team/board-playbook.md"
+        playbook = read(path)
+        for part in ("# Board playbook", "How the Example App board works in Trello", "- Status: draft", "## Reaching it",
+                     "| Column | In Trello |", "| In Review | |", "## Items", "| Move an item to a column | |", "## Approved"):
+            self.assertIn(part, playbook)
+        local = read("CLAUDE.local.md")
+        for rule in ("**The board is in Trello.**", "Until I've approved it, the Product Manager Agent changes nothing in Trello",
+                     "**Only the playbook's actions.**", "never a guess", "Only the Product Manager Agent writes to Trello."):
+            self.assertIn(rule, local)
+        skill = read(".agent-team/skills/a-team-product-manager-agent/SKILL.md")
+        for rule in ("**Setting up the board.**", "Until its Status line says `approved`, change nothing there",
+                     "If there's neither, tell the user what's missing, and stop", "Try each read-only action once to confirm it works",
+                     "set `- Status: approved`", "Use only the playbook's actions"):
+            self.assertIn(rule, skill)
+        for other in ("board.py", "jira.py", "gh issue"):
+            self.assertNotIn(other, skill + local)
+        assign = self.tools(repo)
+        self.assertEqual(assign("card-4f2a.1"), 0)                             # the playbook names items
+        self.assertNotEqual(assign("has a space"), 0)
+        with open(os.path.join(repo, path), "a") as f:
+            f.write("\n- Approved: yes.\n")
+        actions, _ = run(self.answers, repo)
+        self.assertEqual(actions[path]["action"], "keep")                      # an update never touches it
+        self.assertIn("- Approved: yes.", read(path))
+
+    def test_the_kind_is_checked(self):
+        for board in ({"kind": "other"}, {"kind": "other", "tool": " "}, {"kind": "notion"}):
+            with self.assertRaises(ValueError, msg=str(board)):
+                answers = copy.deepcopy(EXAMPLE)
+                answers["board"] = board
+                render.build_plan(answers, new_repo())
+
+    def test_each_kind_gets_only_its_own_files(self):
+        expect = {"local": {"board.py", "board.json"}, "jira": {"jira.py", "jira.json"}, "github": set(), "other": set()}
+        for kind, files in expect.items():
+            board = {"kind": kind, "tool": "Linear", "jira": {"project": "APP"}}
+            repo, read = self.install(**board)
+            have = set(os.listdir(os.path.join(repo, ".agent-team/skills/a-team-product-manager-agent")))
+            self.assertEqual(have - {"SKILL.md", "artifacts.md"}, files, kind)
+            self.assertEqual(os.path.exists(os.path.join(repo, ".agent-team/team/board-playbook.md")), kind == "other", kind)
 
 
 class DevicesAndAppChecks(unittest.TestCase):

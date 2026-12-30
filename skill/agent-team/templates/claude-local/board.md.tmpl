@@ -6,7 +6,23 @@
 - **Priority.** An issue's priority is {{deciders.product_my}} call: the Product Manager Agent proposes a ranking and sets it (`jira.py edit <KEY> --priority <name>`) only on that decision.
 - **The Jira tool.** Every issue change goes through `{{paths.skills_rel}}/a-team-product-manager-agent/jira.py`: create, edit (title, description, parent, priority, labels), move, comment, link, list and export. It moves an issue by its column, never by a transition id. Its credentials come from the environment{{#if board.jira_env_file}} or `{{board.jira_env_file}}`{{/if}} and are never printed, pasted into a message or committed. The Atlassian connector, where this session has it, may be used to read.
 - **Names.** Issues name roles, never people. The names to keep out are listed in `{{paths.team_rel}}/names.txt`, one per line; the tool refuses text that contains one.
-{{else}}- **Items are mock GitHub issues.** Every story, epic, task and bug the Product Manager Agent writes is one Markdown file in `{{docs.items_dir}}`, named `ITEM-<n>-<slug>.md`. Its front matter has the shape of a GitHub issue: an id, a title, labels, open or closed, its parent epic, its assignee and its PR. Its body is the item's text, in the formats in `{{paths.skills_rel}}/a-team-product-manager-agent/artifacts.md`.
+{{/if}}{{#if board.github}}- **The board is this repo's GitHub Issues.** Every story, epic, task and bug the Product Manager Agent writes is one issue, in the formats in `{{paths.skills_rel}}/a-team-product-manager-agent/artifacts.md`.{{#if docs.has_spec}} `{{docs.spec}}` stays the definition: where an issue and the spec disagree, the spec wins.{{/if}}
+- **Columns are labels.** Each issue has one `type:` label (`story`, `epic`, `task` or `bug`) and one `status:` label: `backlog`, `todo`, `in-progress`, `in-review`, `blocked` or `done`. Done also means closed. Status lives only in those labels; no repo file holds it.
+- **Ids.** Issue 12 is named `GH-12` everywhere: the `--item` of every team message, a builder's branch (`{{git.feature_prefix}}GH-12-<slug>`), and the start of its PR title (`GH-12: …`). A PR's description says `Refs #12`, never `Closes` or `Fixes`: merging a PR must not close its issue, because Done is the Product Manager Agent's move.
+- **Priority.** An issue may carry one `priority:<n>` label, 1 highest. Priority is {{deciders.product_my}} call: the Product Manager Agent proposes a ranking and sets it only on that decision.
+- **The commands.** Every issue change goes through `gh issue`, with `gh` signed in as the configured account (CLAUDE.local.md "Pull requests"):
+  - create: `gh issue create --title "<title>" --body-file <file> --label type:<type>,status:backlog`;
+  - move: `gh issue edit <n> --remove-label status:<old> --add-label status:<new>`, and for Done also `gh issue close <n>`;
+  - change the text: `gh issue edit <n> --body-file <file>`; comment: `gh issue comment <n> --body-file <file>`;
+  - list: `gh issue list --state all --label status:<column> --json number,title,labels`.
+
+  An epic lists its stories in its body as a task list (`- [ ] #14`).
+{{/if}}{{#if board.other}}- **The board is in {{board.tool}}.** How it's reached and used is in the board playbook, `{{paths.team_rel}}/board-playbook.md`, which the Product Manager Agent writes with me. Until I've approved it, the Product Manager Agent changes nothing in {{board.tool}}, and it changes the playbook only on my yes.
+- **Columns** are the six below. The playbook says what each one is in {{board.tool}}. Status lives only there; no repo file holds it.
+- **Ids.** An item is named the way the playbook says, everywhere: the `--item` of every team message, a builder's branch (`{{git.feature_prefix}}<item id>-<slug>`), and the start of its PR title.
+- **Priority** is {{deciders.product_my}} call: the Product Manager Agent proposes a ranking and sets it only on that decision.
+- **Only the playbook's actions.** The Product Manager Agent uses the actions the playbook lists, exactly as written. Something it doesn't list is a question for me, never a guess. Credentials are never printed, pasted into a message or committed.
+{{/if}}{{#if board.local}}- **Items are mock GitHub issues.** Every story, epic, task and bug the Product Manager Agent writes is one Markdown file in `{{docs.items_dir}}`, named `ITEM-<n>-<slug>.md`. Its front matter has the shape of a GitHub issue: an id, a title, labels, open or closed, its parent epic, its assignee and its PR. Its body is the item's text, in the formats in `{{paths.skills_rel}}/a-team-product-manager-agent/artifacts.md`.
 - **Columns are labels.** Each item has one `type:` label (`story`, `epic`, `task` or `bug`) and one `status:` label: `backlog`, `todo`, `in-progress`, `in-review`, `blocked` or `done`. Done means closed. Status lives only in the item's labels.
 - **Priority.** An item may carry a `priority`: a whole number, 1 highest, blank for unranked. Each column lists ranked items first, by priority, then the rest by ID, and the board shows `P<n>`. Priority is {{deciders.product_my}} call: the Product Manager Agent proposes a ranking and sets it (`board.py edit <ID> --priority <n>`, or an empty value to clear it) only on that decision.
 - **`{{docs.board}}` is generated, never edited by hand.** It's a ledger of every item, one section per column, rebuilt by `board.py render`. Its first line is a stamp with a hash of every item's front matter. `board.py check` fails if the board was hand-edited, if labels changed without a render, or if an item is malformed.
@@ -15,15 +31,15 @@
   - **Backlog:** every new item starts here, as soon as it's written down.
   - **To Do:** the item is ready (Definition of Ready, "Lifecycle"). Only approval from {{deciders.product_me}} moves an item here.
   - **In Progress:** a builder has been assigned it.
-  - **In Review:** its PR is open, for review{{#if agents.design}}, design QA{{/if}} and the acceptance check. If verification is still owed after the merge, it stays here, marked `verification owed: <what>` in its {{#if board.jira}}comments{{else}}body{{/if}}.
+  - **In Review:** its PR is open, for review{{#if agents.design}}, design QA{{/if}} and the acceptance check. If verification is still owed after the merge, it stays here, marked `verification owed: <what>` in its {{#if board.remote}}comments{{else}}body{{/if}}.
   - **Blocked:** its builder is blocked. It goes back to its last column once unblocked.
-  - **Done:** the Definition of Done is met. A decision alone never makes an item Done: a story or bug moves to Done only with its PR recorded{{#if board.jira}} in a comment{{/if}}, or with a written reason it's done without one.
+  - **Done:** the Definition of Done is met. A decision alone never makes an item Done: a story or bug moves to Done only with its PR recorded{{#if board.remote}} in a comment{{/if}}, or with a written reason it's done without one.
   - An epic is never assigned. It moves to Done when all its stories are Done.
-{{#if board.jira}}- **Who changes it.** Only the Product Manager Agent writes to Jira. Builders, the Code Review Agent and the DevOps Agent report what happened by message, and the Product Manager Agent moves the issue: a builder's `state` message (PR open) moves it to In Review, the DevOps Agent's `merged` puts the PR in a comment, and the acceptance check moves it to Done.
+{{#if board.remote}}- **Who changes it.** Only the Product Manager Agent writes to {{board.name}}. Builders, the Code Review Agent and the DevOps Agent report what happened by message, and the Product Manager Agent moves the item: a builder's `state` message (PR open) moves it to In Review, the DevOps Agent's `merged` puts the PR in a comment, and the acceptance check moves it to Done.
 - **Moves land at once.** Nothing about status lands in the repo, so there's no batching and no board PR.
 - **Showing the board.** The Product Manager Agent shows me what changed after a move I'd care about, and the whole board whenever I ask, condensed, as text. No other agent shows it.
-- **A board in the repo** comes back only as `jira.py export`, on my ask. It's a copy, never a second home of status.
-{{else}}- **Who changes it.** Only the Product Manager Agent runs `board.py` or edits item files. A builder's PR never touches `{{docs.items_dir}}` or `{{docs.board}}`.
+{{#if board.jira}}- **A board in the repo** comes back only as `jira.py export`, on my ask. It's a copy, never a second home of status.
+{{/if}}{{else}}- **Who changes it.** Only the Product Manager Agent runs `board.py` or edits item files. A builder's PR never touches `{{docs.items_dir}}` or `{{docs.board}}`.
 - **Moves are batched, to keep board PRs few.**
   - A move is recorded the moment it happens in `{{paths.team_rel}}/board-pending.md`, which is personal, so it survives a new session.
   - Pending moves are applied with `board.py`, and land together in one docs PR, at these points only:

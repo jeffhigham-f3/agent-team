@@ -1188,7 +1188,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
       <div class="card mini"><h3>Templates</h3><p><code>{{key}}</code> fills a value from the answers. <code>{{#if key}}…{{/if}}</code> keeps a block only when that setting is on, so turning off an agent removes every mention of it.</p></div>
       <div class="card mini"><h3>Manifest modes</h3><p><b>managed:</b> re-rendered on update. <b>once:</b> created if missing, then never touched (the roster, the inbox). <b>copy:</b> tools copied as they are. <b>generated:</b> the schema and its catalog.</p></div>
       <div class="card mini"><h3>Retrofit mode</h3><p>Installing into a project with its own agent setup: nothing of it is overwritten, it's backed up to <code>.agent-team/backup/</code> first, and the dry run lists each <b>duplicate</b> heading (blocks the write) and each likely <b>overlap</b> (for review), so every rule gets one home.</p></div>
-      <div class="card mini"><h3>Install answers</h3><p>Which agents, the deciders, git and branch settings, gates, CI (<code>runs</code> or <code>none</code>), a setup command for new worktrees, the board (local or Jira), planning docs, design source, releases and the Lead's watch. Turning one off removes its rules.</p></div>
+      <div class="card mini"><h3>Install answers</h3><p>Which agents, the deciders, git and branch settings, gates, CI (<code>runs</code> or <code>none</code>), a setup command for new worktrees, the board (repo files, Jira, GitHub Issues or another tool), planning docs, design source, releases and the Lead's watch. Turning one off removes its rules.</p></div>
       <div class="card mini"><h3>Safe updates</h3><p>If you edited a managed file, the new version lands beside it as <code>.agent-team-new</code>. In CLAUDE.local.md only the text between <code>agent-team</code> markers changes.</p></div>
     </div>
   </section>
@@ -1595,8 +1595,8 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
         <p><code>open</code> lists what each agent was asked and hasn't answered, and what it's waiting on. <code>stalled</code> is the Lead's watch: a nudge for a stuck agent, then one line for you, printed only when something changes.</p>
       </div>
       <div class="card mini">
-        <div class="tname">jira.py · the release playbook</div><h3>Jira, and releases</h3>
-        <p>With a Jira board, the PM uses <code>jira.py</code> in place of <code>board.py</code>: issues by key, and moves by column. With release work on, the DevOps Agent reads the project, asks how it ships, and writes a release playbook you approve: the version, the build, and each publish or deploy step.</p>
+        <div class="tname">jira.py · playbooks</div><h3>Other boards, and releases</h3>
+        <p>The board can also be a Jira project (<code>jira.py</code>), the repo's GitHub Issues (<code>gh</code>), or another tool such as Trello, which the PM sets up with you in a board playbook. With release work on, the DevOps Agent reads the project, asks how it ships, and writes a release playbook you approve: the version, the build, and each publish or deploy step.</p>
         <p class="small">With release work on, each tag gets a GitHub release with its changelog section.</p>
       </div>
     </div>

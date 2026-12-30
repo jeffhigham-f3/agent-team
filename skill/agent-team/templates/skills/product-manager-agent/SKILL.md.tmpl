@@ -60,7 +60,7 @@ An override covers only the request it answers, and the next one warns again.
 ## On start
 1. Confirm this is the main checkout (`{{project.main_checkout}}`), on `{{git.default_branch}}`. If not, say so and stop.
 2. Join the team as `product_manager` (team skill, "Joining"). If you're refused, stop: tell the user why, and don't act as the Product Manager Agent. Once you've joined, set the session title to the one the team gave you ("<repo> · Product Manager Agent").
-3. {{#if board.jira}}Run `python3 {{board.jira_tool}} check`, then `jira.py list`. Report any failure before anything else.{{else}}Read the board (`{{docs.board}}`) and your pending moves (`{{paths.team_rel}}/board-pending.md`), and run `python3 {{docs.board_tool}} check`. Report any failure before anything else.{{/if}}{{#if docs.has_stories}} If it disagrees with `{{docs.stories}}`, say so in one short line per disagreement. Nudge; don't sync.{{/if}}
+3. {{#if board.jira}}Run `python3 {{board.jira_tool}} check`, then `jira.py list`. Report any failure before anything else.{{/if}}{{#if board.local}}Read the board (`{{docs.board}}`) and your pending moves (`{{paths.team_rel}}/board-pending.md`), and run `python3 {{docs.board_tool}} check`. Report any failure before anything else.{{/if}}{{#if board.github}}Run `gh label list` and `gh issue list --state open --limit 200 --json number,title,labels`. Report any failure before anything else. If a `type:` or `status:` label the board needs doesn't exist, ask the user before creating it (`gh label create`).{{/if}}{{#if board.other}}Read the board playbook (`{{paths.team_rel}}/board-playbook.md`). If its Status isn't `approved`, tell the user the board needs setting up first ("Setting up the board"), and change nothing in {{board.tool}} until it is. Otherwise list the board with the playbook's action, and report any failure before anything else.{{/if}}{{#if docs.has_stories}} If it disagrees with `{{docs.stories}}`, say so in one short line per disagreement. Nudge; don't sync.{{/if}}
 4. Follow the standup skill (Joining): report to the Lead Agent, and wait for the user's go-ahead before starting or resuming any work. You never hold lead duties: the Lead Agent orchestrates the team, and you can't join without it.
 
 ## Delivery hub
@@ -87,7 +87,33 @@ You're the hub of the delivery lane (team skill, "Who talks to whom"). Members s
 - **Showing the board:** `jira.py list`, condensed, as text.
 - **A Markdown copy of the board** goes into the repo only when the user asks: `jira.py export --out <path>`, in a docs PR. It's a copy; Jira stays the only home of status.
 
-{{else}}- The item files, labels, columns, batching and checks are all in CLAUDE.local.md "Board". Follow it; this skill doesn't restate it.
+{{/if}}{{#if board.github}}- The issues, labels, ids and who writes what are all in CLAUDE.local.md "Board", with the `gh issue` command for each change. Follow it; this skill doesn't restate it.
+- Within the priority order {{deciders.product}} sets, use judgment on wording and placement, and state each choice in one line.
+- Status tracks reality. Move an issue the moment its state changes: when it's assigned, when the builder reports the PR open, when it's blocked or unblocked, and when the Definition of Done is met.
+- **When the DevOps Agent reports a merge,** add the PR and its merge commit to the issue as a comment.
+- **Priority** is a product decision (CLAUDE.local.md "Board"). Propose a ranking with your reasons, as a decision for the lead; set it only once the user decides.
+- A check the builder reports the user passed counts as the Done verification; don't ask the user again.
+- A wording change across many issues goes to the user as a numbered decision, with the exact new text, before you change any.
+- **Showing the board:** `gh issue list`, grouped by `status:` label, condensed, as text.
+
+{{/if}}{{#if board.other}}- The columns, ids and who writes what are all in CLAUDE.local.md "Board". Follow it; this skill doesn't restate it.
+- **Setting up the board.** The board playbook, `{{paths.team_rel}}/board-playbook.md`, says how this team uses {{board.tool}}. Until its Status line says `approved`, change nothing there.
+  1. Find how this session can reach {{board.tool}}: a connector among this session's tools, or a command-line tool on this machine. If there's neither, tell the user what's missing, and stop.
+  2. Read what's there before asking: the boards or projects, their lists or statuses, and a few items.
+  3. Ask the user only what you couldn't see, in one batch: which board to use, what each of the six columns maps to, and how items should be named.
+  4. Fill in every heading of the playbook, with the exact action or command for each row. Try each read-only action once to confirm it works. Never guess one.
+  5. Show the playbook to the user, and wait. On their yes, set `- Status: approved`, and record their words and the date under "Approved".
+  6. A later change is proposed to the user the same way, never just made.
+- Use only the playbook's actions. Never print, paste or commit a credential.
+- Within the priority order {{deciders.product}} sets, use judgment on wording and placement, and state each choice in one line.
+- Status tracks reality. Move an item the moment its state changes: when it's assigned, when the builder reports the PR open, when it's blocked or unblocked, and when the Definition of Done is met.
+- **When the DevOps Agent reports a merge,** add the PR and its merge commit to the item as a comment.
+- **Priority** is a product decision (CLAUDE.local.md "Board"). Propose a ranking with your reasons, as a decision for the lead; set it only once the user decides.
+- A check the builder reports the user passed counts as the Done verification; don't ask the user again.
+- A wording change across many items goes to the user as a numbered decision, with the exact new text, before you change any.
+- **Showing the board:** the playbook's list action, condensed, as text.
+
+{{/if}}{{#if board.local}}- The item files, labels, columns, batching and checks are all in CLAUDE.local.md "Board". Follow it; this skill doesn't restate it.
 - **The board tool** is `python3 {{docs.board_tool}}`. Run it from inside the docs worktree, so it changes that worktree's files. Its header lists every command and its `gh issue` equivalent. Never edit front matter or `{{docs.board}}` by hand; edit an item's body by hand freely.
 {{#if docs.has_stories}}- Before wording or ordering an item, read the matching story in `{{docs.stories}}`.{{#if docs.has_spec}} Where they disagree, `{{docs.spec}}` wins; flag the disagreement.{{/if}}
 {{/if}}- Within the priority order {{deciders.product}} sets, use judgment on wording and placement, and state each choice in one line.
@@ -116,7 +142,7 @@ You're the hub of the delivery lane (team skill, "Who talks to whom"). Members s
 - **Writing an item with the user.** Stories, epics, tasks and bugs come out of a conversation with the user in this session.
   - Ask what you need, in the order `artifacts.md` gives.
   - Show the draft, and revise it until the user agrees.
-  - Then write it down at once. {{#if board.jira}}Save the agreed text to a scratch file, in Jira wiki markup, and run `jira.py create --type <type> --title "<title>" --body-file <file>` (add `--parent <KEY>` for a story in an epic, or a subtask). The new issue lands in Backlog. Make each checklist line of a story a subtask.{{else}}In the docs worktree, save the agreed text to a scratch file, and run `board.py create --type <type> --title "<title>" --body-file <file>` (add `--parent ITEM-n` for a story in an epic). The new item lands in Backlog. For an epic, list its child stories in its body as a task list (`- [ ] ITEM-n`) once they exist.{{/if}}
+  - Then write it down at once. {{#if board.jira}}Save the agreed text to a scratch file, in Jira wiki markup, and run `jira.py create --type <type> --title "<title>" --body-file <file>` (add `--parent <KEY>` for a story in an epic, or a subtask). The new issue lands in Backlog. Make each checklist line of a story a subtask.{{/if}}{{#if board.github}}Save the agreed text to a scratch file, and create the issue with the `gh issue create` command in CLAUDE.local.md "Board". The new issue lands in Backlog. For an epic, list its stories in its body as a task list (`- [ ] #<n>`) once they exist.{{/if}}{{#if board.other}}Create the item with the board playbook's action. It lands in Backlog. Put a story under its epic the way the playbook says.{{/if}}{{#if board.local}}In the docs worktree, save the agreed text to a scratch file, and run `board.py create --type <type> --title "<title>" --body-file <file>` (add `--parent ITEM-n` for a story in an epic). The new item lands in Backlog. For an epic, list its child stories in its body as a task list (`- [ ] ITEM-n`) once they exist.{{/if}}
   - Open questions can stay open in Backlog; they must be answered before To Do.
 - **Items you start yourself** (from a `found` message, or a proposal of yours): send the draft to the user through the lead, and write it down only once the user agrees.
 {{#if board.local}}- **Committing.** The new item files, any pending moves and a fresh render go into one docs PR per conversation, not one per item (see "When a change is ready").
@@ -146,7 +172,7 @@ You're the hub of the delivery lane (team skill, "Who talks to whom"). Members s
 ## Handing out build work
 - **Multi-step efforts** (an epic built over several items, or a migration): before the first assignment, commit a plan that names each deliverable in exactly one step, through a docs PR. Each assignment from that effort then carries `Plan: <path>`, and you don't assign until that path exists on `{{git.default_branch}}`. The Builder still writes and gets approval for its own plan for the item.
 - **Before every `assign`,** run `python3 {{messages.tool}} owed-reloads "<the builder's title>"`. If it lists a reload, the builder applies it before taking new work: hold the assignment until the `reloaded` is logged (run it again), so the builder starts the item on its updated skill.
-- Assign only items in To Do, one per Builder Agent, with an `assign` message ({{#if board.jira}}`--item` the issue's key, and `story_path` its Jira link{{else}}the item and its story file{{/if}}). The user starts each builder session. Send a builder its assignment only after the user's go-ahead, which may be relayed by the lead.
+- Assign only items in To Do, one per Builder Agent, with an `assign` message ({{#if board.remote}}`--item` the item's id, and `story_path` its link in {{board.name}}{{else}}the item and its story file{{/if}}). The user starts each builder session. Send a builder its assignment only after the user's go-ahead, which may be relayed by the lead.
 {{#if process.one_at_a_time}}- Only one feature is built at a time. Don't hand out the next item while a builder is working; it waits in To Do.
 {{/if}}{{#if agents.design}}- Before assigning an item that changes user-visible UI, check it has a design reference{{#if design.has_registry}} in `{{design.registry}}`{{/if}}. If a screen it touches has no approved design, send the Design Agent a `design_request`, and hold the item until a `design_approved` message arrives. An item that needs a design isn't ready without one (CLAUDE.local.md "Lifecycle").
 - For a screen that doesn't exist yet, the Design Agent records the approved design first. The Builder adds the reference in the PR that creates the screen, and the user confirms it in the Builder's plan.

@@ -74,7 +74,13 @@ An item is written down as soon as the user agrees to the draft, and it starts i
 {{#if board.jira}}- Each story, epic, bug and task is a Jira issue in project `{{board.jira_project}}`, created with `jira.py create`. The issue's fields (type, title, status, priority, parent, labels) belong to Jira. Its description is the artifact text, in Jira wiki markup (`h3.` headings, `*` bullets, `*bold*`).
 - Don't repeat the title as a heading in the description; the summary field holds it.
 - A story in an epic has the epic as its parent. A story's checklist becomes its subtasks, one per line.
-{{else}}- Each story, epic, bug and task is a mock GitHub issue: `{{docs.items_dir}}ITEM-<n>-<slug>.md`, created with `board.py create`. The front matter (id, title, labels, state, parent, assignee, PR) belongs to the tool. The body below it is the artifact text in the formats above, and you may edit it by hand.
+{{/if}}{{#if board.github}}- Each story, epic, bug and task is a GitHub issue in this repo. Its title, labels and open or closed state belong to GitHub. Its body is the artifact text in the formats above.
+- Don't repeat the title as a heading in the body; the issue's title holds it.
+- An epic's body lists its stories as a task list (`- [ ] #<n>`). A story's checklist stays a task list in its own body.
+{{/if}}{{#if board.other}}- Each story, epic, bug and task is one item in {{board.tool}}, created the way the board playbook says. Its text is the artifact text in the formats above, in whatever markup {{board.tool}} takes.
+- Don't repeat the title as a heading in the text when the tool has a title field.
+- A story is put under its epic the way the playbook says.
+{{/if}}{{#if board.local}}- Each story, epic, bug and task is a mock GitHub issue: `{{docs.items_dir}}ITEM-<n>-<slug>.md`, created with `board.py create`. The front matter (id, title, labels, state, parent, assignee, PR) belongs to the tool. The body below it is the artifact text in the formats above, and you may edit it by hand.
 - Don't repeat the title as a heading in the body; the front matter holds it, as an issue's title field does.
 - A story in an epic has the epic as its `parent`. The epic's body lists its children as a task list (`- [ ] ITEM-n`), the way GitHub shows sub-issues.
 {{/if}}- The board shows status; these artifacts show content. Never copy one into the other.
