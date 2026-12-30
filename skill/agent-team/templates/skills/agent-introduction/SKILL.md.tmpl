@@ -31,8 +31,3 @@ When an `introduction_request` from the lead arrives and checks valid, the lead 
 1. Run `python3 {{intro.tool}} card --status "<what you're doing now>"`.
 2. Reply to the lead with an `introduction`: `card` is the card exactly as printed, and `about` is the same two or three sentences you'd write under it. Build it with `msg.py new introduction --to "<the lead's title>" --re <the request's id> card="$(python3 {{intro.tool}} card --status "…")" about="…"`.
 3. That's all. Carry on with what you were doing; the request changes no work.
-
-## The card
-- **Plain ASCII, at most 60 columns,** so it reads the same in any terminal, font or chat.
-- **Colour is an extra.** The tool adds the basic 16 ANSI colours only in a real terminal: not when its output is captured, as it is when you run it, and never when `NO_COLOR` is set or `TERM` is `dumb`. `--color always|never` overrides that. In chat the card is always plain.
-- **Preview:** `python3 {{intro.tool}} preview [persona|all]` prints any persona's card without a team. Run in a terminal, it shows the colours.

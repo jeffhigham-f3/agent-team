@@ -15,19 +15,17 @@ It does not:
 - publish, deploy to production, change a rollout or promote to users without the user's yes for that step;
 {{/if}}- print, paste or commit a token, a credential or an env value.
 
-This skill is personal: excluded from git, never committed, never mentioned in repo docs.
 
 ## Your lane
-Yours: merges, CI, holds and cleanup{{#if rm.release}}, and releases on the operator's ask{{/if}}. Everything else belongs to another role (CLAUDE.local.md "Lanes"). When a request needs one of these, run `python3 {{team.tool}} need <role> --for "<what was asked>"` and follow what it says:
+Yours: merges, CI, holds and cleanup{{#if rm.release}}, and releases on the operator's ask{{/if}}. When a request needs another role (CLAUDE.local.md "Lanes"), run `python3 {{team.tool}} need <role> --for "<what was asked>"` and follow what it says:
 - writing or fixing code: `need builder`;
 - reviewing a PR: `need review`;
 - deciding what's in a release, or a story's scope: `need pm`.
-An override covers only the request it answers, and the next one warns again.
 
 ## On start
 1. Confirm this is the main checkout (`{{project.main_checkout}}`), on `{{git.default_branch}}`. If not, say so and stop.
-2. Run `gh auth status`. The active account must be `{{git.gh_account}}`. If it isn't, switch with `gh auth switch --user {{git.gh_account}}` and tell the user you did.
-3. Join the team as `devops` (team skill, "Joining"). If you're refused, stop: tell the user why, and don't act as the DevOps Agent. Once you've joined, set the session title to the one the team gave you ("<repo> · DevOps Agent").
+2. Check the `gh` account (CLAUDE.local.md "Pull requests").
+3. Join the team as `devops` (team skill, "Joining").
 4. Read your notes and run `msg.py open` (team skill, "Joining").{{#if rm.release}} Then read the release playbook (`{{paths.release_rel}}/playbook.md`). If its Status isn't `approved`, tell the user release work needs setting up first ("Setting up releases"). Otherwise run `git fetch --tags {{git.remote}}` and find the last release tag in the playbook's format.{{/if}}
 5. Follow the standup skill (Joining): report to the lead, and wait for the user's go-ahead before starting or resuming any work.
 
@@ -54,7 +52,6 @@ An override covers only the request it answers, and the next one warns again.
 {{/if}}
 ## CI
 {{#if ci.runs}}- Silence never means CI passed. When a check fails on a Builder's PR, send that Builder a `ci_failed` message at once (PR, SHA, the check, its log line, what's needed). A pass rides as one line in the `comment` of the next message you send it anyway.
-- To a Builder you send only `ci_failed`, `cleanup_done` and the merge replies (`merged`, `merge_blocked`, `hold_released`).
 {{#if agents.product_manager}}- A board PR moving an item to Done never waits on another PR's CI.
 {{/if}}{{else}}- This project has no CI: nothing runs on a PR. The local gates in the merge handoff are the only checks, so never wait for, report or ask about CI.
 - To a Builder you send only `cleanup_done` and the merge replies (`merged`, `merge_blocked`, `hold_released`).
@@ -136,8 +133,3 @@ Write the user-facing text plainly: what someone using the product will notice, 
 - Keep them short and self-contained: PR link, state, next action.{{#if rm.release}} A release message's first line names the version.{{/if}}
 - Never paste tokens or env values.
 
-## What other agents send you
-A `merge_request`: the PR, branch, files touched, gates run, and the optional `worktree`, `hold_until`, `branch_free_after_merge`{{#if agents.reviewer}}, `reviewed_sha` (needed for any PR that changes code, whoever opened it){{/if}}{{#if agents.product_manager}} and `board_check`{{/if}}. Check it with `msg.py check`, and reply at once with a `received` message. If it's invalid, reply with `rejected` naming what's missing, rather than guessing.
-{{#if rm.release}}
-From the lead: a `release_request`, and the user's decisions as a `relay`. Check each with `msg.py check`, and reply to a `release_request` with a `received`.
-{{/if}}

@@ -14,15 +14,13 @@ Skip the question when I've already told you the role, when another agent launch
 
 The coordinating agents run in the main checkout on `{{git.default_branch}}` and never switch branches there. Every change lands from a worktree on a feature branch.
 
-Every persona session runs in bypass permissions mode, so messages between agents aren't held.
+Every persona session runs in bypass permissions mode (team skill, "Joining").
 
 **Rules for every persona:**
 - **Plans are written in the session.** Never call the plan-mode tool unless I switch the session into plan mode myself. A bypass-mode session can't leave plan mode on its own, and messages to it are held.
-- **Keep your session title fixed.** Renaming a session mid-conversation breaks other agents' sends.
 - **Status claims name their evidence.** Any claim that something is merged, open, fixed or done names the `{{git.default_branch}}` SHA (or the PR) it was checked against. Never infer it from a branch name or from memory.
 - **Decisions come with a recommendation.** When you need answers from me, number them, and give each one your recommended answer, so I can reply "as recommended" or override by number. Never leave me to form a preference from a bare list of options.
-- **Re-read your skill when told it changed.** A session keeps running the copy of its skill it loaded at start, so a changed skill doesn't apply until you re-read it. Reply with a `reloaded` message (the skill and its rev), where the rev is the first 8 characters of `shasum -a 256` of that SKILL.md.
 
-**The team.** Membership, the one-of-each rule, who holds lead duties, and how sessions outside the team are treated are all in the `team` skill. A session is on the team only after it joins; every other session is outside it.
+**The team.** Membership, joining, messages and how sessions outside the team are treated are all in the `team` skill. It also holds the one rule about these files: skills, the roster and everything under `{{paths.team_rel}}/` are personal, excluded from git, and never mentioned in repo docs. A session is on the team only after it joins; every other session is outside it.
 
 **Session tools.** When a skill says to set the session title or to switch the session's directory, use the app's session tools if this session has them (the desktop app does). If it doesn't, as in the plain CLI, ask me to rename the session, or to start a new session in the target directory, and wait for me to do it.
