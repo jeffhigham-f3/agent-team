@@ -610,7 +610,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
 <circle cx="51" cy="51" r="11" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/><path d="M45 46h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-7l-3 3v-3h-2a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round"/>
 </svg><div class="name"><h3>Lead Agent</h3><span class="role-tag req">Required</span><span class="who">Runs the team</span><span class="cmd">/a-team-lead-agent</span></div></div>
         <p class="bio">“I'm your single point of contact. I run standups, keep the roster, and bring you one status update with the decisions that need you.”</p>
-        <ul><li>Runs standups and retros</li><li>Relays your answers to the team</li><li>Adds new agents</li><li class="no">Announces an approval before it's recorded</li></ul>
+        <ul><li>Runs standups and retros</li><li>Relays your answers to the team</li><li>Sends each agent its updated rules</li><li class="no">Announces an approval before it's recorded</li></ul>
       </div>
       <div class="card persona">
         <div class="ident"><svg class="avatar" viewBox="0 0 64 64" role="img" aria-label="Robot avatar of the pm">
@@ -831,7 +831,6 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
           <div class="spoke"><span class="who">Joining</span><span class="pills"><span class="pill">join</span><span class="pill">standup_request</span><span class="pill">report</span></span></div>
           <div class="spoke"><span class="who">Skills and rules</span><span class="pills"><span class="pill">reload</span><span class="pill">reloaded</span><span class="pill">conflict</span></span></div>
           <div class="spoke"><span class="who">Your words</span><span class="pills"><span class="pill">relay</span><span class="pill">handoff</span></span></div>
-          <div class="spoke"><span class="who">Retros</span><span class="pills"><span class="pill">retro_request</span><span class="pill">retro_input</span><span class="pill">retro_final</span></span></div>
           <div class="spoke"><span class="who">Introductions</span><span class="pills"><span class="pill">introduction_request</span><span class="pill">introduction</span></span></div>
           <div class="spoke"><span class="who">Releases, with DevOps</span><span class="pills"><span class="pill">release_request</span><span class="pill">release_proposal</span><span class="pill">released</span></span></div>
         </div>
@@ -1054,8 +1053,8 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
     <h1>Technical overview</h1>
     <p class="lede">The framework is a Claude Code skill plus a renderer. It turns your interview answers and a set of templates into skills, rules and small Python tools inside your project, all git-excluded. The agents coordinate through those tools and typed messages.</p>
     <div class="facts">
-      <div class="fact"><b class="mono">14</b><span>Python tools with every option on, standard library only</span></div>
-      <div class="fact"><b class="mono">47</b><span>message types in one schema</span></div>
+      <div class="fact"><b class="mono">10</b><span>Python tools with every option on, standard library only</span></div>
+      <div class="fact"><b class="mono">43</b><span>message types in one schema</span></div>
       <div class="fact"><b class="mono">17</b><span>areas of interview answers</span></div>
       <div class="fact"><b class="mono">3.9+</b><span>Python, nothing to install</span></div>
     </div>
@@ -1133,7 +1132,6 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
           <div><b>.claude/settings.local.json</b><span>the message-check hook</span></div>
           <div><b>CLAUDE.local.md</b><span>shared rules, in marked sections</span></div>
           <div><b>.agent-team/team/</b><span>team, messages, inbox, roster, reviews, handoffs</span></div>
-          <div><b>.agent-team/assets/</b><span>each agent's page</span></div>
         </div>
       </div>
       <div class="arch-arrow" aria-hidden="true"><span>registers</span>→<span></span></div>
@@ -1219,7 +1217,6 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
             <tr><td><code>.agent-team/team/plans/</code></td><td>Each Builder's plan, approved before it edits anything</td><td><code>plan.py</code>, run by the Builder</td></tr>
             <tr><td><code>.agent-team/team/watch.json</code></td><td>What the Lead's watch has nudged and reported</td><td><code>msg.py stalled</code></td></tr>
             <tr><td><code>.agent-team/release/</code></td><td>Release notes, one file per version</td><td>The DevOps Agent</td></tr>
-            <tr><td><code>.agent-team/assets/</code></td><td>Each agent's page, and <code>links.md</code> with their artifact links</td><td>Each agent's page tool</td></tr>
             <tr><td><code>.agent-team/answers.json</code>, <code>state.json</code></td><td>The install's answers, and the framework version with what it wrote</td><td>The installer</td></tr>
 </tbody>
         </table>
@@ -1378,7 +1375,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
           <thead><tr><th>Field</th><th>Format</th></tr></thead>
           <tbody>
             <tr><td><code>v</code></td><td>Schema version, now 1</td></tr>
-            <tr><td><code>type</code></td><td>One of 47 types</td></tr>
+            <tr><td><code>type</code></td><td>One of 43 types</td></tr>
             <tr><td><code>id</code></td><td><span class="mono">M-20261012-0026</span></td></tr>
             <tr><td><code>team</code></td><td><span class="mono">team-3f9a2c1e</span></td></tr>
             <tr><td><code>from</code>, <code>to</code></td><td>Member titles</td></tr>
@@ -1596,10 +1593,6 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
       <div class="card mini">
         <div class="tname">msg.py stalled · open</div><h3>What's waiting</h3>
         <p><code>open</code> lists what each agent was asked and hasn't answered, and what it's waiting on. <code>stalled</code> is the Lead's watch: a nudge for a stuck agent, then one line for you, printed only when something changes.</p>
-      </div>
-      <div class="card mini">
-        <div class="tname">One page per agent</div><h3>Each agent's page</h3>
-        <p>Each agent builds its own page from its records and publishes it as an artifact: the Lead's decisions (<code>inbox.py html</code>), the Builders' plans (<code>plan.py</code>), the Code Review Agent's verdicts (<code>review.py</code>), the DevOps Agent's merges and releases (<code>merges.py</code>, <code>releases.py</code>), and the Design Agent's screens.</p>
       </div>
       <div class="card mini">
         <div class="tname">jira.py · ota_check.py</div><h3>Jira, and over-the-air checks</h3>

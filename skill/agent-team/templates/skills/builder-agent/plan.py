@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Builder's plan file, and the Builder's page.
+"""The Builder's plan file.
 
   plan.py new ITEM --branch BRANCH [--title TITLE]
       Write .agent-team/team/plans/<ITEM>.md with the fixed headings: the
@@ -11,12 +11,9 @@
       Set the plan's Status to revised, waiting for approval again, and say why.
   plan.py show ITEM
       Print the plan's path and Status, for a restarted Builder.
-  plan.py html [--out PATH]
-      Every plan with its criteria and their evidence, its review rounds and
-      its PR's progress from the log. Written to .agent-team/assets/builds.html
-      from plan.html beside this tool.
   plan.py list
-      The same as text: one plan per line, with its stage and branch.
+      Every plan, one per line: its stage, item, branch and PR, from the plans,
+      the review files and the message log.
 
 The sources: the plans, the evidence folders (.agent-team/team/evidence/<item>/,
 file names only: screenshots are never published), the review files
@@ -260,17 +257,6 @@ def builds():
     return plan_list
 
 
-def load_assets():
-    for folder in ("a-team", "team"):
-        path = os.path.join(HERE, "..", folder, "assets.py")
-        if os.path.exists(path):
-            spec = importlib.util.spec_from_file_location("agent_team_assets", path)
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
-            return module
-    raise SystemExit("plan.py: assets.py not found beside the team skill")
-
-
 def main(argv):
     cmd, rest = (argv[0], argv[1:]) if argv else (None, [])
     item, rest = (rest[0], rest[1:]) if cmd in ("new", "approve", "revise", "show") and rest else (None, rest)
@@ -299,12 +285,6 @@ def main(argv):
     elif cmd == "list" and not opts:
         for p in sorted(builds(), key=lambda p: STAGES.index(p["stage"])):
             print(f"{p['stage']}\t{p['item']}\t{p['branch'] or '-'}\t{p['pr'] or '-'}")
-        return 0
-    elif cmd == "html" and set(opts) <= {"--out"}:
-        items = builds()
-        data = {"generated": now(), "plans": items, "stages": list(STAGES)}
-        out = load_assets().render(os.path.join(HERE, "plan.html"), data, opts.get("--out"), name="builds", title="Builds")
-        print(f"{len(items)} plans -> {rel(out)}")
         return 0
     sys.stderr.write(__doc__)
     return 2

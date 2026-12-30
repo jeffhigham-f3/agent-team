@@ -1,5 +1,5 @@
 {
-  "$comment": "Each 'files' entry renders one template to one path in the target project when its 'when' key is truthy ('always' = unconditional). mode 'managed' (default): re-rendered on update unless the file was edited since the last render, in which case the new version is written beside it as <file>.agent-team-new. mode 'once': created if missing, never overwritten (living files the Lead Agent maintains). 'copy' entries are copied verbatim. 'claude_local' sections are merged into CLAUDE.local.md between <!-- agent-team:begin id --> / <!-- agent-team:end id --> markers, with the same edited-since-render protection per section. Each 'claude_local' section's 'keywords' name its topic: a project's own CLAUDE.local.md section whose heading or first lines use them is reported as a likely overlap. Every output lives under the project's .agent-team/ folder; each skill folder is reached through a symlink in .claude/skills/, which is how Claude Code finds it.",
+  "$comment": "Each 'files' entry renders one template to one path in the target project when its 'when' key is truthy ('always' = unconditional). mode 'managed' (default): re-rendered on update unless the file was edited since the last render, in which case the new version is written beside it as <file>.agent-team-new. mode 'once': created if missing, never overwritten (living files the Lead Agent maintains). 'copy' entries are copied verbatim. 'claude_local' sections are merged into CLAUDE.local.md between <!-- agent-team:begin id --> / <!-- agent-team:end id --> markers, with the same edited-since-render protection per section.local.md section whose heading or first lines use them is reported as a likely overlap. Every output lives under the project's .agent-team/ folder; each skill folder is reached through a symlink in .claude/skills/, which is how Claude Code finds it.",
   "files": [
     {
       "template": "skills/lead-agent/SKILL.md.tmpl",
@@ -121,16 +121,6 @@
       "when": "team.enabled"
     },
     {
-      "src": "skills/team/assets.py",
-      "out": ".agent-team/skills/a-team/assets.py",
-      "when": "team.enabled"
-    },
-    {
-      "src": "skills/team/decisions.html",
-      "out": ".agent-team/skills/a-team/decisions.html",
-      "when": "team.enabled"
-    },
-    {
       "src": "skills/agent-introduction/intro.py",
       "out": ".agent-team/skills/a-team-agent-introduction/intro.py",
       "when": "team.enabled"
@@ -156,54 +146,14 @@
       "when": "agents.builder"
     },
     {
-      "src": "skills/builder-agent/plan.html",
-      "out": ".agent-team/skills/a-team-builder-agent/plan.html",
-      "when": "agents.builder"
-    },
-    {
       "src": "skills/code-review-agent/review.py",
       "out": ".agent-team/skills/a-team-code-review-agent/review.py",
-      "when": "agents.reviewer"
-    },
-    {
-      "src": "skills/code-review-agent/review.html",
-      "out": ".agent-team/skills/a-team-code-review-agent/review.html",
       "when": "agents.reviewer"
     },
     {
       "src": "skills/devops-agent/ota_check.py",
       "out": ".agent-team/skills/a-team-devops-agent/ota_check.py",
       "when": "rm.shorebird"
-    },
-    {
-      "src": "skills/devops-agent/releases.py",
-      "out": ".agent-team/skills/a-team-devops-agent/releases.py",
-      "when": "rm.release"
-    },
-    {
-      "src": "skills/devops-agent/releases.html",
-      "out": ".agent-team/skills/a-team-devops-agent/releases.html",
-      "when": "rm.release"
-    },
-    {
-      "src": "skills/devops-agent/merges.py",
-      "out": ".agent-team/skills/a-team-devops-agent/merges.py",
-      "when": "agents.devops"
-    },
-    {
-      "src": "skills/devops-agent/merges.html",
-      "out": ".agent-team/skills/a-team-devops-agent/merges.html",
-      "when": "agents.devops"
-    },
-    {
-      "src": "skills/design-agent/screens.py",
-      "out": ".agent-team/skills/a-team-design-agent/screens.py",
-      "when": "agents.design"
-    },
-    {
-      "src": "skills/design-agent/screens.html",
-      "out": ".agent-team/skills/a-team-design-agent/screens.html",
-      "when": "agents.design"
     }
   ],
   "claude_local": {
@@ -213,125 +163,52 @@
       {
         "id": "session-roles",
         "template": "claude-local/session-roles.md.tmpl",
-        "when": "always",
-        "keywords": [
-          "role",
-          "persona",
-          "agents"
-        ]
+        "when": "always"
       },
       {
         "id": "lanes",
         "template": "claude-local/lanes.md.tmpl",
-        "when": "always",
-        "keywords": [
-          "lane",
-          "lanes",
-          "responsibility",
-          "responsibilities",
-          "override",
-          "out of scope"
-        ]
+        "when": "always"
       },
       {
         "id": "standup",
         "template": "claude-local/standup.md.tmpl",
-        "when": "team.enabled",
-        "keywords": [
-          "standup",
-          "stand-up",
-          "status update",
-          "reporting"
-        ]
+        "when": "team.enabled"
       },
       {
         "id": "pull-requests",
         "template": "claude-local/pull-requests.md.tmpl",
-        "when": "always",
-        "keywords": [
-          "pull request",
-          "PR",
-          "merge",
-          "squash",
-          "code review"
-        ]
+        "when": "always"
       },
       {
         "id": "worktrees",
         "template": "claude-local/worktrees.md.tmpl",
-        "when": "always",
-        "keywords": [
-          "worktree",
-          "branch",
-          "branches",
-          "branching",
-          "checkout"
-        ]
+        "when": "always"
       },
       {
         "id": "stop-and-ask",
         "template": "claude-local/stop-and-ask.md.tmpl",
-        "when": "always",
-        "keywords": [
-          "approval",
-          "approve",
-          "ask before",
-          "never without",
-          "stop and ask",
-          "decide",
-          "decider",
-          "owns",
-          "sign-off"
-        ]
+        "when": "always"
       },
       {
         "id": "app-check",
         "template": "claude-local/app-check.md.tmpl",
-        "when": "always",
-        "keywords": [
-          "simulator",
-          "emulator",
-          "screenshot",
-          "device",
-          "app check"
-        ]
+        "when": "always"
       },
       {
         "id": "lifecycle",
         "template": "claude-local/lifecycle.md.tmpl",
-        "when": "always",
-        "keywords": [
-          "definition of done",
-          "definition of ready",
-          "acceptance criteria",
-          "lifecycle"
-        ]
+        "when": "always"
       },
       {
         "id": "board",
         "template": "claude-local/board.md.tmpl",
-        "when": "agents.product_manager",
-        "keywords": [
-          "board",
-          "backlog",
-          "sprint",
-          "ticket",
-          "story",
-          "stories"
-        ]
+        "when": "agents.product_manager"
       },
       {
         "id": "releases",
         "template": "claude-local/releases.md.tmpl",
-        "when": "rm.release",
-        "keywords": [
-          "release",
-          "releases",
-          "version",
-          "tag",
-          "changelog",
-          "store"
-        ]
+        "when": "rm.release"
       }
     ]
   },

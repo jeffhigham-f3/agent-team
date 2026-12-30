@@ -6,7 +6,7 @@ Every persona session runs in bypass permissions mode, which the user sets per s
 
 | Persona | Session title | Start with | Where it runs | Role | Owns |
 |---|---|---|---|---|---|
-{{#if agents.lead}}| Lead Agent | <repo> · Lead Agent | /a-team-lead-agent | Main checkout | Top coordinator: runs standups, is the user's inbox, keeps the roster and protocols, runs retrospectives | This roster; the persona skills |
+{{#if agents.lead}}| Lead Agent | <repo> · Lead Agent | /a-team-lead-agent | Main checkout | Top coordinator: runs standups, is the user's inbox, keeps the roster and protocols, runs retrospectives | This roster |
 {{/if}}{{#if agents.product_manager}}| Product Manager Agent | <repo> · Product Manager Agent | /a-team-product-manager-agent | Main checkout; edits in a docs worktree | Keeps the board, drafts the spec, hands out build work; proposes and never decides | Board updates |
 {{/if}}{{#if agents.design}}| Design Agent | <repo> · Design Agent | /a-team-design-agent | Main checkout; each change in its own worktree | Product designer and design coordinator: briefs, first drafts in {{design.tool_name}}, design review, design QA. Proposes; {{deciders.design}} decides | Briefs, drafts, design references{{#if design.has_tokens}}, design-system pushes{{/if}}{{#if design.pulls}}, the pinned design-system copy{{/if}} |
 {{/if}}{{#if agents.devops}}| DevOps Agent | <repo> · DevOps Agent | /a-team-devops-agent | Main checkout{{#if rm.release}}; each release PR in its own worktree{{/if}} | The only agent that merges; batches cleanup{{#if rm.release}}; on the user's ask, proposes, prepares and tags releases{{/if}} | {{#if rm.release}}Release tags; `{{paths.release_rel}}/` (release notes){{else}}Nothing{{/if}} |

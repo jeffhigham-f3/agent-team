@@ -57,11 +57,10 @@ Change nothing in this step.
   - `unchanged` and `keep`: no change.
 - Show the full CLAUDE.local.md section text that will be added or replaced; `--show-sections` prints it. CLAUDE.local.md is the user's file.
 - `duplicate`: a heading in the project's own CLAUDE.local.md text that a framework section also uses. Agents would read two versions of the same rule. Show both: the project's heading with its first line, and the framework section it matches.
-- `overlap`: a section of the project's own text that, by its topic, may hold the same rule as a framework section under another heading ("Branching" next to "Worktrees"). Show both, and ask the user whether it's the same rule. If it is, treat it like a `duplicate`; if not, leave it. It never blocks the write.
 - **Collisions with the project's own files** (the renderer checks these on every run):
   - `tracked` **(blocks the write, exit 4):** an output path is tracked by git. Hiding it wouldn't untrack it, so agents' edits would show in the project's diffs. The user untracks it (`git rm --cached`, in a PR of theirs) or picks another home for their file; never do it for them.
   - `committed-local` **(blocks):** the project commits files under `.agent-team/`, which the framework uses for personal state and hides from git. The user moves their files, or we don't install.
-  - `rule-conflict` **(reported only):** a heading or topic in the committed `CLAUDE.md` that a framework section also covers. Agents read both files, so show both and ask the user to make them agree, in their own PR. The installer never edits `CLAUDE.md`.
+  - `rule-conflict` **(reported only):** a heading in the committed `CLAUDE.md` that a framework section also covers. Agents read both files, so show both and ask the user to make them agree, in their own PR. The installer never edits `CLAUDE.md`.
   - `skill-clash` **(reported only):** a skill of the same name in `~/.claude/skills/`. Tell the user the two compete for one command; they decide which stays.
 - Wait for the user's go-ahead. Nothing is written before it.
 
@@ -86,8 +85,6 @@ The plan says `retrofit`. Nothing of the project's setup is overwritten: its CLA
    - the project's rule becomes an install answer, if one covers it;
    - it goes into the framework's section after install (an edited section is protected on update);
    - it stays as a separate project section, under a heading that doesn't clash.
-
-   Ask the same about each `overlap`, and handle the ones the user says are the same rule this way too.
 
    Then remove or rename the project's duplicate in CLAUDE.local.md, on the user's yes (it's their file), and run the dry run again until no `duplicate` remains. A write with duplicates left is refused (exit 3); `--allow-duplicates` overrides it, only on the user's explicit say.
 3. **Sections:** the dry run always prints the CLAUDE.local.md text in a retrofit. Show it.

@@ -27,7 +27,7 @@ python3 skill/agent-team/render.py --answers skill/agent-team/reference/answers.
 
 **The manifest decides what goes where.** Each entry's `when` names a context key.
 - `files` are rendered from `.tmpl`; `mode: once` means created and then never touched.
-- `copy` holds the tools and pages, copied without rendering, so they can't contain `{{key}}`. A tool gets its settings from a rendered `.json` beside it, such as `board.json`.
+- `copy` holds the tools, copied without rendering, so they can't contain `{{key}}`. A tool gets its settings from a rendered `.json` beside it, such as `board.json`.
 - `generated` is the message schema, cut down to the types this team uses.
 - `claude_local` lists the `CLAUDE.local.md` sections.
 

@@ -21,22 +21,8 @@ and Closed. IDs (D1, D2, ...) are given here, never reused or renumbered.
       waiting, stop-and-ask). --all adds the Answered and Closed tables.
   inbox.py show ID
       One decision, from whichever table holds it, as JSON.
-  inbox.py html [--out PATH]
-      The lead's page: totals, what's waiting on the user, and every decision
-      by day, with the user's words. Written to .agent-team/assets/decisions.html
-      from decisions.html beside this tool (the shared parts are in assets.py).
-
-  inbox.py adopt
-      For an inbox written by hand before this tool (decisions as bullets or
-      prose, which this tool can't read): move it to inbox-legacy.md, untouched,
-      and start the tables, with a Closed marker row at its highest ID so new
-      decisions continue after it. Rows the tool could already read are kept.
-
-Every write (add, answer, supersede) refuses (exit 4) while inbox.md holds
-decision IDs this tool can't read, so a hand-written inbox is never
-overwritten; run adopt first.
-
-Exit codes: 0 ok; 1 no such open decision; 2 usage error; 4 refused.
+Exit codes: 0 ok; 1 no such open decision; 2 usage error; 4 refused (a
+stop-and-ask decision can't be superseded).
 Standard library only; Python 3.9+.
 """
 
@@ -57,7 +43,6 @@ INTRO = ("Kept by the lead with `inbox.py` (`.agent-team/skills/a-team/lead-duti
          "IDs are never reused or renumbered. Edit it only through `inbox.py`. "
          "This file is personal and excluded from git.")
 ID = re.compile(r"^D(\d+)$")
-LEAD_ID = re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+|#+\s+|\|\s*)?(?:\*\*|__)?\s*D(\d+)\b")
 
 
 def main_checkout():
@@ -98,8 +83,7 @@ def esc(text):
 
 
 def load(path):
-    """Rows per table. Reads the installed template's layout, and any rows a
-    lead wrote by hand before this tool existed, as long as they're table rows."""
+    """Rows per table."""
     tables = {name: [] for name in TABLES}
     if not os.path.exists(path):
         return tables
@@ -131,39 +115,6 @@ def save(path, tables):
     os.replace(tmp, path)
 
 
-def unread_ids(path, tables):
-    """Decision IDs in the file that aren't in a table this tool reads: a
-    hand-written inbox, which a save would wipe."""
-    if not os.path.exists(path):
-        return []
-    with open(path, encoding="utf-8") as f:
-        found = {m.group(1) for line in f            # an ID that opens a line, item, heading or cell: a decision,
-                 for m in [LEAD_ID.match(line)] if m}  # not a mention such as "(D1, D2, ...)" in prose
-    known = {ID.match(r[0]).group(1) for rows in tables.values() for r in rows}
-    return sorted((int(n) for n in found - known))
-
-
-def adopt(path, tables):
-    """Archive a hand-written inbox and continue its numbering."""
-    unread = unread_ids(path, tables)
-    if not unread:
-        print("nothing to adopt: every decision in the inbox is already in its tables")
-        return 0
-    legacy, n = os.path.join(os.path.dirname(path), "inbox-legacy.md"), 2
-    while os.path.exists(legacy):
-        legacy = os.path.join(os.path.dirname(path), f"inbox-legacy-{n}.md")
-        n += 1
-    os.replace(path, legacy)
-    top = max(unread + [int(ID.match(r[0]).group(1)) for rows in tables.values() for r in rows])
-    marker = f"D{top}"
-    if not any(r[0] == marker for rows in tables.values() for r in rows):
-        tables["Closed"].append([marker, f"Decisions written by hand before inbox.py (up to {marker})",
-                                 f"kept, unchanged, in {os.path.basename(legacy)}", now()])
-    save(path, tables)
-    print(f"archived {len(unread)} hand-written decisions in {os.path.basename(legacy)}; the next ID is D{top + 1}")
-    return 0
-
-
 def next_id(tables):
     nums = [int(ID.match(r[0]).group(1)) for rows in tables.values() for r in rows]
     return f"D{max(nums, default=0) + 1}"
@@ -192,16 +143,6 @@ def main(argv):
             args.append(rest.pop(0))
     path = inbox_path()
     tables = load(path)
-    if cmd == "adopt" and not args:
-        return adopt(path, tables)
-    if cmd in ("add", "answer", "supersede"):
-        unread = unread_ids(path, tables)
-        if unread:
-            sys.stderr.write(f"inbox.py: refused: inbox.md holds {len(unread)} decisions this tool can't read "
-                             f"(D{unread[0]} to D{unread[-1]}, written by hand), and saving would lose them. "
-                             "Run `inbox.py adopt` first: it keeps them in inbox-legacy.md and continues the numbering.\n")
-            return 4
-
     if cmd == "add" and len(args) == 1 and "rec" in opts and "waiting" in opts:
         did = next_id(tables)
         tables["Open"].append([did, args[0], opts["rec"], opts["waiting"],
@@ -232,27 +173,6 @@ def main(argv):
             for row in tables[name]:
                 prefix = "" if name == "Open" else f"{name}\t"
                 print(prefix + "\t".join(row))
-        return 0
-    if cmd == "html" and not args:
-        import importlib.util
-        here = os.path.dirname(os.path.abspath(__file__))
-        spec = importlib.util.spec_from_file_location("agent_team_assets", os.path.join(here, "assets.py"))
-        assets = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(assets)
-        team = None
-        team_file = os.path.join(main_checkout(), ".agent-team", "team", "team.json")
-        if os.path.exists(team_file):
-            with open(team_file, encoding="utf-8") as f:
-                team = json.load(f)
-        name = (team or {}).get("alias") or (team or {}).get("team_id") or ""
-        data = {"team": name, "generated": now(),
-                "open": [{"id": r[0], "question": r[1], "rec": r[2], "waiting": r[3], "stop": r[4] == "yes"} for r in tables["Open"]],
-                "answered": [{"id": r[0], "question": r[1], "words": r[2], "at": r[3]} for r in tables["Answered"]],
-                "closed": [{"id": r[0], "question": r[1], "settled": r[2], "at": r[3]} for r in tables["Closed"]]}
-        out = assets.render(os.path.join(here, "decisions.html"), data, opts.get("out"), name="decisions",
-                            title=f"{name} Decisions".strip() if name else "Team Decisions")
-        print(f"{len(data['open'])} open, {len(data['answered'])} answered, {len(data['closed'])} settled -> "
-              f"{os.path.relpath(out, main_checkout())}")
         return 0
     if cmd == "show" and len(args) == 1:
         for name, rows in tables.items():
