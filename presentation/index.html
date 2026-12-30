@@ -924,7 +924,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
           <li>Each agent's start, at its standup</li>
           <li>Each item as ready, and each Builder's plan</li>
           <li>Deletions, force-pushes and production writes, typed in that agent's own session</li>
-          <li>Each release, and every tag, build and step that reaches users</li>
+          <li>Each release, and every tag and step that reaches users</li>
           <li>Shared or published designs, and design-system pushes</li>
           <li>Which retro proposals to apply</li>
         </ul>
@@ -1187,7 +1187,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
     <div class="cols3">
       <div class="card mini"><h3>Templates</h3><p><code>{{key}}</code> fills a value from the answers. <code>{{#if key}}…{{/if}}</code> keeps a block only when that setting is on, so turning off an agent removes every mention of it.</p></div>
       <div class="card mini"><h3>Manifest modes</h3><p><b>managed:</b> re-rendered on update. <b>once:</b> created if missing, then never touched (the roster, the inbox). <b>copy:</b> tools copied as they are. <b>generated:</b> the schema and its catalog.</p></div>
-      <div class="card mini"><h3>Retrofit mode</h3><p>Installing into a project with its own agent setup: nothing of it is overwritten, it's backed up to <code>.agent-team/backup/</code> first, and the dry run lists each <b>duplicate</b> heading (blocks the write) and each likely <b>overlap</b> (for review), so every rule gets one home.</p></div>
+      <div class="card mini"><h3>Retrofit mode</h3><p>Installing into a project with its own agent setup: nothing of it is overwritten, it's backed up to <code>.agent-team/backup/</code> first, and the dry run lists each <b>duplicate</b> heading, which blocks the write until the rule has one home.</p></div>
       <div class="card mini"><h3>Install answers</h3><p>Which agents, the deciders, git and branch settings, gates, CI (<code>runs</code> or <code>none</code>), a setup command for new worktrees, the board (repo files, Jira, GitHub Issues or another tool), planning docs, design source, releases and the Lead's watch. Turning one off removes its rules.</p></div>
       <div class="card mini"><h3>Safe updates</h3><p>If you edited a managed file, the new version lands beside it as <code>.agent-team-new</code>. In CLAUDE.local.md only the text between <code>agent-team</code> markers changes.</p></div>
     </div>
@@ -1216,7 +1216,8 @@ footer { border-top: 1px solid var(--rule); padding-top: 24px; display: flex; fl
                       <tr><td><code>.agent-team/team/notes/</code></td><td>Each agent's notes: what messages don't carry, like where work is parked</td><td>Each agent, its own file</td></tr>
             <tr><td><code>.agent-team/team/plans/</code></td><td>Each Builder's plan, approved before it edits anything</td><td><code>plan.py</code>, run by the Builder</td></tr>
             <tr><td><code>.agent-team/team/watch.json</code></td><td>What the Lead's watch has nudged and reported</td><td><code>msg.py stalled</code></td></tr>
-            <tr><td><code>.agent-team/release/</code></td><td>Release notes, one file per version</td><td>The DevOps Agent</td></tr>
+            <tr><td><code>.agent-team/team/board-playbook.md</code></td><td>For a board in another tool: how to reach it, its columns and each action</td><td>The Product Manager, with you</td></tr>
+            <tr><td><code>.agent-team/release/</code></td><td>The release playbook, and release notes, one file per version</td><td>The DevOps Agent</td></tr>
             <tr><td><code>.agent-team/answers.json</code>, <code>state.json</code></td><td>The install's answers, and the framework version with what it wrote</td><td>The installer</td></tr>
 </tbody>
         </table>

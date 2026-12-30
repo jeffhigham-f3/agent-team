@@ -94,7 +94,36 @@ You need Claude Code, git and Python 3.9 or later on macOS or Linux, plus the Gi
 3. **Start the Lead.** Open a new session in the project, switch it to bypass permissions mode, and run `/a-team-lead-agent`.
 4. **Add the team.** Start each agent the same way, in its own session. Each introduces itself and waits for your go-ahead. Then give the Product Manager your first idea.
 
-To update later, run `git pull` here, then `/agent-team update` in the project.
+To update later, run `git pull` here, then `/agent-team update` in the project. A file you or the Lead edited is never overwritten: the new version is written beside it as `<file>.agent-team-new` for you to merge.
+
+## What gets installed
+
+Everything lives in one folder in your project, hidden from git by one exclude line. Your own files are never touched: the dry run refuses to write over anything git tracks.
+
+```
+<project>/
+  .agent-team/                      every file the framework keeps
+    answers.json, state.json        the interview's answers, and what each install wrote
+    skills/a-team-<name>/           the agents' skills and their tools (team.py, msg.py, board.py, ...)
+    team/                           the team record, messages, your decisions, the roster, handoffs, reviews, plans
+    release/  design/               the release playbook and notes; design briefs
+    backup/<time>/                  a copy of your own agent setup, taken before a first install over it
+  .claude/skills/a-team-<name> ->   one symlink per skill, which is how Claude Code finds it
+  .claude/settings.local.json       one hook, merged in: a reminder to check incoming messages
+  CLAUDE.local.md                   the team's shared rules, between agent-team markers
+```
+
+Besides the six agents, the team shares six skills. Every command starts with `a-team-`, so none can clash with a skill of your own:
+- `/a-team`: membership and messaging. One team per repo, one seat per agent, and typed messages checked against one schema, so work always goes to the agent that owns it.
+- `/a-team-standup`: the start gate. A new or restarted agent does nothing until you say go, and the Lead gives you one status update with numbered decisions.
+- `/a-team-retrospective`: Keep, Change and Friction from every agent. You decide which proposals to apply.
+- `/a-team-agent-introduction`: each agent shows its card and says what it does when it joins.
+- `/a-team-team-introduction`: the Lead shows every agent's card in one place.
+- `/a-team-team-shutdown`: closes the team, or one agent, without losing work in flight. Each agent parks its work and writes a handoff, and the next start picks up from there.
+
+Two agents adapt to your project instead of assuming a tool:
+- **The board** can be files in your repo, a Jira project, GitHub Issues, or another tool such as Trello. For another tool, the Product Manager works out how to reach it and writes a board playbook with you.
+- **Releases and deploys** follow a release playbook the DevOps Agent writes with you: it reads how your project ships, asks what it can't tell, and runs nothing until you approve it.
 
 ## Principles
 
@@ -106,10 +135,9 @@ To update later, run `git pull` here, then `/agent-team update` in the project.
 
 ## Learn more
 
-- **[Reference](docs/reference.md):** each agent in detail, the shared skills, the installer and the file layouts.
 - **The full presentation:** the story behind this, the message flows and the architecture. Clone the repo and open `presentation/index.html` in a browser.
 - **[Changelog](CHANGELOG.md):** what each version changed for a team.
-- **Contributing:** the rules are in [CLAUDE.md](CLAUDE.md).
+- **Contributing:** the rules, the commands and how the pieces fit together are in [CLAUDE.md](CLAUDE.md).
 
 ## License
 

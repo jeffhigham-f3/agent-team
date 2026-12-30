@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-This repo is the `/agent-team` framework: a Claude Code skill that installs a team of agents into any git project. `README.md` is the overview, `docs/reference.md` has the details and the layout, and `CHANGELOG.md` says what changed. These are the rules for changing it.
+This repo is the `/agent-team` framework: a Claude Code skill that installs a team of agents into any git project. `README.md` is the overview, and `CHANGELOG.md` says what changed. These are the rules for changing it.
 
 ## Commands
 There's nothing to build or install, and no linter or CI: the local test run is the only gate.
@@ -31,11 +31,13 @@ python3 skill/agent-team/render.py --answers skill/agent-team/reference/answers.
 - `generated` is the message schema, cut down to the types this team uses.
 - `claude_local` lists the `CLAUDE.local.md` sections.
 
+**Two agents learn the project instead of assuming a tool.** With release work on, the DevOps Agent fills in `.agent-team/release/playbook.md`; with `board.kind: other`, the Product Manager fills in `.agent-team/team/board-playbook.md`. Both are rendered once as skeletons (`mode: once`), filled in with the user, and used only once the user approves them. Add support for a new tool there, not as tool-specific rules.
+
 **At run time, agents share files.** Each agent is a separate Claude Code session, and Claude Code carries the messages between them. All state is in the project's `.agent-team/`, and each file has one writer: `team.py` writes the member record, `msg.py` the message log, `inbox.py` the user's decisions. The tools find that folder through git's common directory, so they work from any worktree.
 
 **`messages.schema.json` drives three things:** what `msg.py` accepts, who may send what to whom (`x-route`), and the message catalog rendered into the team skill. The presentation's message map is a hand-kept copy.
 
-**The docs are tested against the code.** Changing agents, shared skills, message types, tools or answer areas usually means updating the counts in `README.md` and `presentation/index.html`, `presentation/message-map.html`, and `docs/reference.md`. The README's images are drawn from the robots in `presentation/index.html`.
+**The docs are tested against the code.** Changing agents, shared skills, message types, tools or answer areas usually means updating `README.md`, `presentation/index.html` and `presentation/message-map.html`. The README's images are drawn from the robots in `presentation/index.html`.
 
 ## Changes
 - **Every change is a pull request** from a branch named by its Conventional Commits type (`feat/`, `fix/`, `docs/`, `test/`, `refactor/`, `chore/`). One concern per PR. Never push to `main`.
