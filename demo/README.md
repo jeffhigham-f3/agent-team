@@ -25,6 +25,11 @@ Read [Before you install](../README.md#before-you-install) first: the agents run
    ```bash
    gh repo create packing-list --private --source . --remote origin --push
    ```
+   Then check that git itself can reach it, with `git ls-remote origin`. If it says "Repository not found", git is using a different GitHub login than `gh`, and the agents' pushes would fail. Make git use the `gh` login, in this repo only:
+   ```bash
+   git config --local credential.helper ''
+   git config --local --add credential.helper '!gh auth git-credential'
+   ```
 4. Open a Claude Code session there, switch it to bypass permissions mode, and run `/a-team-lead-agent`. Start the other agents the same way, one at a time.
 5. Give the Product Manager an idea, such as "let me save a list as a template and start a new trip from it".
 
