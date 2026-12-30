@@ -1,6 +1,41 @@
-# agent-team
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 This repo is the `/agent-team` framework: a Claude Code skill that installs a team of agents into any git project. `README.md` is the overview, `docs/reference.md` has the details and the layout, and `CHANGELOG.md` says what changed. These are the rules for changing it.
+
+## Commands
+There's nothing to build or install, and no linter or CI: the local test run is the only gate.
+
+```bash
+python3 -m unittest tests.test_render                                             # every test
+python3 -m unittest tests.test_render.BoardTool                                   # one class
+python3 -m unittest tests.test_render.TemplateEngine.test_vars_and_blocks         # one test
+python3 docs/images/build.py                                                      # redraw the README's images
+
+# See what an install would write, without writing it (--target is any git repo's root)
+python3 skill/agent-team/render.py --answers skill/agent-team/reference/answers.example.json --target <repo> --dry-run --show-sections
+```
+
+## Architecture
+**An install is a render.** `install.sh` symlinks `skill/agent-team/` into a project, so a `git pull` here reaches every project. There, `/agent-team` runs `SKILL.md`, which interviews the user and saves `answers.json`; `render.py` does the writing:
+1. `derive()` turns the nested answers into a flat context (`git.remote`, `agents.design`), adding defaults and derived keys. An unknown key in a template is an error, never a blank.
+2. `build_plan()` walks `templates/manifest.json` and decides every action before touching the disk. A dry run prints that plan.
+3. `apply()` carries it out, and records a hash of everything written in the project's `.agent-team/state.json`.
+
+**The hashes protect hand edits.** On an update, a file or `CLAUDE.local.md` section that still matches its hash is replaced; an edited one is left alone, with the new version beside it as `.agent-team-new`.
+
+**The manifest decides what goes where.** Each entry's `when` names a context key.
+- `files` are rendered from `.tmpl`; `mode: once` means created and then never touched.
+- `copy` holds the tools and pages, copied without rendering, so they can't contain `{{key}}`. A tool gets its settings from a rendered `.json` beside it, such as `board.json`.
+- `generated` is the message schema, cut down to the types this team uses.
+- `claude_local` lists the `CLAUDE.local.md` sections.
+
+**At run time, agents share files.** Each agent is a separate Claude Code session, and Claude Code carries the messages between them. All state is in the project's `.agent-team/`, and each file has one writer: `team.py` writes the member record, `msg.py` the message log, `inbox.py` the user's decisions. The tools find that folder through git's common directory, so they work from any worktree.
+
+**`messages.schema.json` drives three things:** what `msg.py` accepts, who may send what to whom (`x-route`), and the message catalog rendered into the team skill. The presentation's message map is a hand-kept copy.
+
+**The docs are tested against the code.** Changing agents, shared skills, message types, tools or answer areas usually means updating the counts in `README.md` and `presentation/index.html`, `presentation/message-map.html`, and `docs/reference.md`. The README's images are drawn from the robots in `presentation/index.html`.
 
 ## Changes
 - **Every change is a pull request** from a branch named by its Conventional Commits type (`feat/`, `fix/`, `docs/`, `test/`, `refactor/`, `chore/`). One concern per PR. Never push to `main`.
@@ -8,7 +43,7 @@ This repo is the `/agent-team` framework: a Claude Code skill that installs a te
 - **Commits** follow Conventional Commits, with a message that makes sense without the diff.
 
 ## Tests
-- Run `python3 -m unittest tests.test_render`. Every PR is green. Never hide a failure behind a pipe or a filter.
+- Every PR is green. Never hide a failure behind a pipe or a filter.
 - **Every behaviour change carries a test:** script behaviour through a subprocess, rendered text through the renderer. When a template states a rule that agents must follow, test that the rendered skill says it.
 - **Tests never touch the real machine.** Simulated agents run with `AGENT_ENV`, which strips the real session ids and points `AGENT_TEAM_HOME` at a temporary folder. Tests create their own repos with `new_repo()`.
 - **Private names stay out.** To check that your own names (clients, people, projects) never reach this repo, list them one per line in a file outside it, and run the tests with `PRIVATE_NAMES_FILE=<that file>`. Never commit the list. Fix the text, never the list.
