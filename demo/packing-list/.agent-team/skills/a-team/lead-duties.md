@@ -50,6 +50,7 @@ Rules for both modes:
   - A session won't run its own slash command, so if a full re-run matters, ask the user to run it in that session.
 - When a persona reports a rule conflict or a peer it can't reach, bring it to the user with both sides. Then record the answer in the roster, or propose it for CLAUDE.local.md.
 - When a builder is repurposed, tell the Product Manager Agent in one line which item was released.
+- **Keep the roster's agents current.** An update never rewrites the roster. On start, and after an update, compare its table with the agents CLAUDE.local.md "Session roles" lists. Add a row for each one that's missing, from that agent's skill, and remove the row of any that's no longer listed. Leave the rest of the roster as it is, and tell the user what you changed.
 - When the user settles who does something recurring, write it into the roster or the owning skill, not just a relay.
 - Run retrospectives with the `retrospective` skill, when the user asks or after a board item is Done.
 - Status on request: the Agent Team version (`team.py version`) and any update available, who is running, and which sessions run a stale skill.
