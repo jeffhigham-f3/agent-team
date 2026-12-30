@@ -2,6 +2,7 @@
 
 import copy
 import datetime
+import importlib.util
 import json
 import os
 import re
@@ -165,7 +166,7 @@ class Install(unittest.TestCase):
 
     def test_no_private_name_reaches_any_file_of_this_repo(self):
         for dirpath, dirs, files in os.walk(ROOT):
-            dirs[:] = [d for d in dirs if d not in (".git", "__pycache__")]
+            dirs[:] = [d for d in dirs if d not in (".git", "__pycache__", "node_modules", "dist")]
             for name in files:
                 path = os.path.join(dirpath, name)
                 m = FORBIDDEN.search(os.path.relpath(path, ROOT) + "\n" + slurp(path))
@@ -3093,6 +3094,79 @@ class InstallScript(unittest.TestCase):
         result = subprocess.run(["bash", os.path.join(ROOT, "install.sh"), wt], capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("linked worktree", result.stderr)
+
+
+
+class Demo(unittest.TestCase):
+    """demo/packing-list is a committed install, and demo/build.py makes and refreshes it."""
+    BUILD = os.path.join(ROOT, "demo", "build.py")
+
+    def build(self, *args):
+        env = dict(AGENT_ENV, GH_CONFIG_DIR=tempfile.mkdtemp(), GIT_CONFIG_GLOBAL=os.devnull,   # not the real accounts
+                   GIT_AUTHOR_NAME="Alex", GIT_AUTHOR_EMAIL="a@example.com",
+                   GIT_COMMITTER_NAME="Alex", GIT_COMMITTER_EMAIL="a@example.com")
+        return subprocess.run([sys.executable, self.BUILD, *args], capture_output=True, text=True, env=env)
+
+    @staticmethod
+    def installed(project):
+        """Every installed file's text, and every link's target."""
+        found = {}
+        for top in ("CLAUDE.local.md", ".agent-team", ".claude"):
+            path = os.path.join(project, top)
+            if os.path.isfile(path):
+                found[top] = slurp(path)
+            for d, dirs, files in os.walk(path):
+                dirs[:] = [x for x in dirs if x != "__pycache__"]
+                for name in files + [x for x in dirs if os.path.islink(os.path.join(d, x))]:
+                    f = os.path.join(d, name)
+                    found[os.path.relpath(f, project)] = "-> " + os.readlink(f) if os.path.islink(f) else slurp(f)
+        return found
+
+    def test_the_demo_is_what_an_install_writes_today(self):
+        spec = importlib.util.spec_from_file_location("demo_build", self.BUILD)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        out = tempfile.mkdtemp()
+        module.refresh(out)
+        fresh, committed = self.installed(out), self.installed(os.path.join(ROOT, "demo", "packing-list"))
+        stale = sorted(k for k in set(fresh) | set(committed) if fresh.get(k) != committed.get(k))
+        self.assertEqual(stale, [], "the demo is out of date: run `python3 demo/build.py` and commit the result")
+        self.assertIn(".agent-team/skills/a-team-lead-agent/SKILL.md", fresh)
+        for path, text in fresh.items():
+            if path.endswith(".md"):
+                self.assertNotIn("{{", text, path)
+
+    def test_a_working_copy_installs_and_updates_without_touching_edits(self):
+        target = os.path.join(os.path.realpath(tempfile.mkdtemp()), "my-demo")
+        r = self.build(target)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(git(target, "status", "--porcelain"), "")
+        self.assertEqual(git(target, "remote"), "")                        # GitHub is the user's step
+        self.assertIn(f"{target}-worktrees", os.path.normpath(os.path.join(target, json.loads(
+            slurp(os.path.join(target, ".agent-team/answers.json")))["worktrees"]["dir"])))
+        join = subprocess.run([sys.executable, os.path.join(target, ".agent-team/skills/a-team/team.py"),
+                               "join", "lead", "--session", "s1"], cwd=target, capture_output=True, text=True, env=AGENT_ENV)
+        self.assertEqual(join.returncode, 0, join.stderr)
+
+        app = os.path.join(target, "src", "list.ts")
+        skill = os.path.join(target, ".agent-team/skills/a-team-lead-agent/SKILL.md")
+        for path in (app, skill):
+            with open(path, "a") as f:
+                f.write("mine\n")
+        r = self.build(target)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for path in (app, skill):
+            self.assertTrue(slurp(path).endswith("mine\n"), path)
+
+    def test_a_working_copy_needs_a_folder_of_its_own(self):
+        full = os.path.realpath(tempfile.mkdtemp())
+        with open(os.path.join(full, "notes.txt"), "w") as f:
+            f.write("keep\n")
+        for target, why in ((full, "isn't empty"), (os.path.join(new_repo(), "sub"), "inside another git repo")):
+            r = self.build(target)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn(why, r.stderr)
+        self.assertEqual(os.listdir(full), ["notes.txt"])
 
 
 if __name__ == "__main__":
