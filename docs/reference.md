@@ -13,7 +13,7 @@ The details behind the [README](../README.md): each agent's duties, the shared s
 
 | Persona | Started with | Role |
 |---|---|---|
-| Lead Agent | `/a-team-lead-agent` | Top coordinator. Runs standups, is your single inbox, relays your answers, keeps the roster, creates new personas and runs retrospectives. |
+| Lead Agent | `/a-team-lead-agent` | Top coordinator. Runs standups, is your single inbox, relays your answers, keeps the roster and runs retrospectives. |
 | Product Manager Agent | `/a-team-product-manager-agent` | Writes user stories, epics, bug reports and tasks in a fixed Agile format, keeps the personas list and the board (Backlog, To Do, In Progress, In Review, Blocked, Done): by default as mock GitHub issues in the repo, managed with `board.py`, with no GitHub dependency; or, by the install's choice (`board.kind: jira`), as issues in a Jira project, managed with `jira.py`. It's the delivery hub: it hands one To Do item at a time to a Builder, triages blocks, and checks acceptance criteria. Proposes; never decides product. |
 | Design Agent | `/a-team-design-agent` | Product designer and design coordinator. Turns requests into briefs and first-draft designs in Claude Design, runs design review and design QA, and records approved designs. Proposes; the design decider decides. Its Claude Design how-to is the `design-claude` tool skill. When Claude Design owns the design values, it keeps a pinned, read-only copy in the repo, re-pulled after a quiet spell and fingerprinted in `PULL.json`. |
 | DevOps Agent | `/a-team-devops-agent` | The only agent that merges. Checks each PR against the merge handoff, watches CI and holds, and batches cleanup. With `release.enabled`, it also handles releases on your ask: it proposes one from what has shipped (the version, what's in it, what's left out), prepares the version-and-changelog PR, tags the merged commit, builds for the store test tracks, and ships over-the-air hotfixes through staging. Every tag, build and step that reaches users waits for your yes. |
@@ -61,7 +61,7 @@ Everything the installer writes lives in one folder, hidden from git by one excl
     answers.json, state.json        the interview's answers, and what each install wrote
     skills/a-team-<name>/           the rendered skills and their tools (team.py, msg.py, board.py, ...)
     team/                           team.json, messages.jsonl, inbox.md, ROSTER.md, handoffs/, reviews/, evidence/, retros/
-    design/  assets/                design briefs, and generated pages such as the lead's decisions
+    design/                         design briefs
     backup/<time>/                  copies taken before a retrofit
   .claude/skills/a-team-<name> ->   one symlink per skill into .agent-team/skills/
   .claude/skills/agent-team ->      the installer, linked to this repo by install.sh

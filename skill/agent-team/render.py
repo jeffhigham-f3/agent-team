@@ -25,11 +25,6 @@ state.json yet). The plan then:
   - says so ("retrofit");
   - lists every heading the project's own CLAUDE.local.md text shares with a
     section this render would add ("duplicate"), so each rule gets one home;
-  - lists each of the project's own sections whose heading or first lines use
-    a framework section's topic keywords ("overlap": possibly the same rule
-    under another heading, for review; it never blocks the write). A section
-    is named only on a keyword in the heading, or two in the first lines;
-    a single body keyword is a "possible overlap" with no section named;
   - backs up CLAUDE.local.md, .claude/skills and the settings to
     .agent-team/backup/<time>/ before writing ("backup").
 A write with duplicates left is refused (exit 3) unless --allow-duplicates.
@@ -283,7 +278,6 @@ def derive(answers, target):
 
     name = get("project.name") or os.path.basename(target)
     ctx["project.name"] = name
-    ctx["project.slug"] = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
     ctx["project.main_checkout"] = target
 
     # No personal names anywhere: skills say "the user", and the people who
@@ -317,9 +311,9 @@ def derive(answers, target):
     # The message catalog is generated from the schema at install time, so the
     # skill text can never drift from the contract msg.py enforces.
     root = os.path.join(target, ROOT_REL)
-    ctx["paths.root"], ctx["paths.root_rel"] = root, ROOT_REL
+    ctx["paths.root"] = root
     ctx["paths.skills"], ctx["paths.skills_rel"] = os.path.join(root, "skills"), SKILLS_REL
-    for sub in ("team", "design", "assets"):
+    for sub in ("team", "design"):
         ctx[f"paths.{sub}"] = os.path.join(root, sub)
         ctx[f"paths.{sub}_rel"] = os.path.join(ROOT_REL, sub)
     ctx["messages.tool"] = os.path.join(root, "skills", "a-team", "msg.py")
@@ -621,8 +615,7 @@ def plan_claude_local(plan, target, state, spec, ctx):
             plan.state["sections"][sid] = sha(body)
     stale = [sid for sid in existing if sid not in dict(wanted)]
 
-    plan.claude_local = {"current": current, "proposed": new_text, "wanted": wanted,
-                         "keywords": {sec["id"]: sec.get("keywords", []) for sec in spec["sections"]}}
+    plan.claude_local = {"current": current, "proposed": new_text, "wanted": wanted}
     if current is None:
         plan.add(path=rel, action="create", content=new_text, detail="sections: " + ", ".join(changed))
     elif changed:
@@ -765,73 +758,23 @@ def plan_retrofit(plan):
     plan_duplicates(plan)
 
 
-def likely_overlaps(plan, exact, text=None):
-    """The project's own sections, not already exact duplicates, whose heading or
-    first two lines use a framework section's topic keywords."""
-    cl = plan.claude_local
-    if text is None:
-        text = cl.get("current")
-    if not text:
-        return []
-    wanted = {sid for sid, _ in cl["wanted"]}
-    patterns = {sid: [re.compile(r"(?<![\w-])" + re.escape(k) + r"s?(?![\w-])", re.I) for k in kws]
-                for sid, kws in cl["keywords"].items() if sid in wanted and kws}
-    own_text = SECTION_RE.sub("", text)
-    heads = list(HEADING_RE.finditer(own_text))
-    found = []
-    for i, m in enumerate(heads):
-        if _norm(m.group(2)) in exact:
-            continue
-        body = own_text[m.end(): heads[i + 1].start() if i + 1 < len(heads) else len(own_text)]
-        lines = [l.strip() for l in body.splitlines() if l.strip()]
-        head, text = m.group(2), " ".join(lines[:2])
-        score = {}
-        for sid, pats in patterns.items():
-            in_head = sum(1 for pat in pats if pat.search(head))
-            in_text = sum(1 for pat in pats if pat.search(text))
-            if in_head or in_text:
-                score[sid] = (in_head, in_text)
-        if not score:
-            continue
-        best = max(score, key=lambda sid: (2 * score[sid][0] + score[sid][1], score[sid][0]))
-        in_head, in_text = score[best]
-        named = best if in_head or in_text >= 2 else None    # one body keyword alone names no section
-        found.append({"heading": m.group(0).strip(), "section": named, "first_line": lines[0] if lines else ""})
-    return found
-
-
 def plan_duplicates(plan):
-    exact = set()
     for d in duplicate_headings(plan):
-        exact.add(_norm(d["heading"].lstrip("#")))
         plan.add(path="CLAUDE.local.md", action="duplicate",
                  detail=f"your '{d['heading']}' (\"{d['first_line'][:60]}\") covers the same ground as the "
                         f"framework's '{d['section']}' section; give the rule one home before writing")
-    for d in likely_overlaps(plan, exact):
-        what = f"the framework's '{d['section']}' section" if d["section"] else "a framework section (possible overlap)"
-        plan.add(path="CLAUDE.local.md", action="overlap",
-                 detail=f"your '{d['heading']}' (\"{d['first_line'][:60]}\") may cover the same rule as {what}; review it")
 
 
 def plan_rule_conflicts(plan, target):
-    """Rules in the committed CLAUDE.md that a framework section covers too.
+    """Headings in the committed CLAUDE.md that a framework section also uses.
     Reported only: CLAUDE.md is the project's, and the installer never edits it."""
     path = os.path.join(target, "CLAUDE.md")
     if not os.path.exists(path):
         return
-    text = read(path)
-    exact = set()
-    for d in duplicate_headings(plan, text):
-        exact.add(_norm(d["heading"].lstrip("#")))
+    for d in duplicate_headings(plan, read(path)):
         plan.add(path="CLAUDE.md", action="rule-conflict",
                  detail=f"its '{d['heading']}' (\"{d['first_line'][:60]}\") and the framework's '{d['section']}' "
                         f"section both state a rule on this; agents read both files, so make them agree")
-    for d in likely_overlaps(plan, exact, text):
-        if not d["section"]:
-            continue                                      # a single body keyword in CLAUDE.md is noise
-        plan.add(path="CLAUDE.md", action="rule-conflict",
-                 detail=f"its '{d['heading']}' (\"{d['first_line'][:60]}\") may state a rule the framework's "
-                        f"'{d['section']}' section also covers; check they agree")
 
 
 def tracked_paths(target):
@@ -971,7 +914,7 @@ def apply(plan, target):
             backup(target, os.path.join(target, a["path"]))
     for a in plan.actions:
         kind = a["action"]
-        if kind in ("unchanged", "keep", "stale", "retrofit", "duplicate", "overlap", "backup",
+        if kind in ("unchanged", "keep", "stale", "retrofit", "duplicate", "backup",
                     "note", "rule-conflict", "skill-clash"):
             continue
         if kind == "mkdir":

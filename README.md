@@ -7,7 +7,7 @@
 
 `/agent-team` is a [Claude Code](https://claude.com/claude-code) skill that sets up a team of agents in any git project. Each agent is its own Claude Code session with one role. They pass work to each other in typed messages, and they ask you before any real decision.
 
-**6 agents** · **6 shared skills** · **47 message types, checked against one schema** · **0 files in your project's git**
+**6 agents** · **6 shared skills** · **43 message types, checked against one schema** · **0 files in your project's git**
 
 ## Why a team
 

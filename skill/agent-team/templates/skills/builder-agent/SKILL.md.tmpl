@@ -72,12 +72,6 @@ An override covers only the request it answers, and the next one warns again.
 {{/if}}{{#if agents.product_manager}}- Send the Product Manager Agent a `state` message (`in_review`), naming the review verdict and the reviewed SHA; anything the user needs to decide goes in a `note`.
 {{#if ci.runs}}- Never take silence as a CI pass. Fix a `ci_failed` at once on your branch; mention a pass in your next message's `comment`.
 {{/if}}{{/if}}
-## Your page
-Every agent owns one page that shows its work; yours is Builds, shared by every Builder: each plan with its progress from plan to cleanup, its criteria and their evidence, its review rounds and its PR's events.
-- After the plan is approved, after the app check, after each review round and once the PR merges, run `python3 {{paths.skills}}/a-team-builder-agent/plan.py html`. It writes `{{paths.assets_rel}}/builds.html` from the plans, the evidence folders, the review files and the messages. Screenshots are named, never embedded, so they never leave the machine.
-- Publish that file with the Artifact tool where this session has it. Record the link the first time (`python3 {{paths.skills}}/a-team/assets.py link builds <link>`), then republish to it (`assets.py link builds` prints it), so the user's link never changes. Another Builder may have published it already; use the link that's there.
-- Where the Artifact tool isn't available, `plan.py list` is the same as text.
-
 ## When blocked
 - Send {{hub.name}} a `blocked` message (standup skill), and follow its `triage` answer. Don't widen scope to get unstuck.
 - If a merge is blocked, fix it on your branch. A force-push waits for the user's go-ahead in this session.

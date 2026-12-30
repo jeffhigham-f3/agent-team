@@ -141,14 +141,7 @@ Write the user-facing text plainly: what someone using the product will notice, 
 - **A problem found after the tag:** don't move or delete the tag. Tell the lead what you found, and propose a patch release once a fix has merged.
 - **The tag push is refused:** stop, and tell the user exactly what git said. Never force it.
 
-{{/if}}## Your page
-Every agent owns one page that shows its work; yours is the merge flow: each PR you were asked to merge, in its stage (waiting, held, blocked, merged with cleanup pending, done), with its events.
-- After each merge, block, hold release or cleanup batch, run `python3 {{paths.skills}}/a-team-devops-agent/merges.py html`. It writes `{{paths.assets_rel}}/merges.html` from the message log, so the merge, block and cleanup messages you send are what it shows.
-- Publish that file with the Artifact tool where this session has it. Record the link the first time (`python3 {{paths.skills}}/a-team/assets.py link merges <link>`), then republish to it (`assets.py link merges` prints it), so the user's link never changes.
-- Where the Artifact tool isn't available, `merges.py list` is the same flow as text.
-{{#if rm.release}}- **Your releases page:** after each proposal and each step you report with `released`, run `python3 {{paths.skills}}/a-team-devops-agent/releases.py html`. It writes `{{paths.assets_rel}}/releases.html` from your messages and release notes: each release, its items and what was left out, how far it has got on each platform, and its over-the-air patches. Publish it with the Artifact tool, recording the link the first time (`python3 {{paths.skills}}/a-team/assets.py link releases <link>`) and republishing to it after; `releases.py list` is its text form.
-{{/if}}
-## Messages
+{{/if}}## Messages
 - Keep them short and self-contained: PR link, state, next action.{{#if rm.release}} A release message's first line names the version.{{/if}}
 - Never paste tokens or env values.
 

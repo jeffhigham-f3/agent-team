@@ -224,8 +224,7 @@ class Install(unittest.TestCase):
         plan, _ = render.build_plan(EXAMPLE, self.repo)
         conflicts = {a["detail"] for a in plan.actions if a["action"] == "rule-conflict"}
         self.assertTrue(any("'## Pull requests'" in d and "'pull-requests'" in d for d in conflicts), conflicts)
-        self.assertTrue(any("'## Branching'" in d and "'worktrees'" in d for d in conflicts), conflicts)   # by topic
-        self.assertFalse(any("Secrets" in d for d in conflicts))
+        self.assertEqual(len(conflicts), 1, conflicts)                        # only a shared heading counts
         actions, _ = run(EXAMPLE, self.repo)                                  # the write goes ahead
         self.assertTrue(os.path.exists(os.path.join(self.repo, ".agent-team/team/ROSTER.md")))
         self.assertEqual(slurp(os.path.join(self.repo, "CLAUDE.md")).count("## "), 3)   # CLAUDE.md untouched
@@ -556,37 +555,6 @@ class ReleaseManagerAgent(unittest.TestCase):
         r = subprocess.run([sys.executable, tool, "v9.9.9", "HEAD"], cwd=repo, capture_output=True, text=True)
         self.assertEqual(r.returncode, 2)
         self.assertIn("fetch tags first", r.stderr)
-
-    def test_the_releases_page_follows_each_release_and_its_patches(self):
-        repo = new_repo()
-        answers = copy.deepcopy(EXAMPLE)
-        answers["release"]["enabled"] = True
-        run(answers, repo)
-        tools = os.path.join(repo, ".agent-team/skills/a-team")
-        for persona, session in (("lead", "s-lead"), ("devops", "s-rm")):
-            subprocess.run([sys.executable, os.path.join(tools, "team.py"), "join", persona, "--session", session],
-                           cwd=repo, capture_output=True, text=True, check=True, env=AGENT_ENV)
-        def new(*args):
-            r = subprocess.run([sys.executable, os.path.join(tools, "msg.py"), "new", *args, "--session", "s-rm"],
-                               cwd=repo, capture_output=True, text=True, env=AGENT_ENV)
-            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        new("release_proposal", "--to", "Lead Agent", "version=1.4.0+42", "kind=minor", "reasons=two features </script>",
-            'items=["ITEM-12 Save a cart"]', 'left_out=["ITEM-15, in review"]', "known_issues=null")
-        for step, plat in (("prepared", "null"), ("tagged", "null"), ("uploaded", "ios"), ("uploaded", "android"), ("promoted", "ios")):
-            new("released", "--to", "Lead Agent", "version=1.4.0", f"step={step}", f"platform={plat}", f"detail={step}")
-        new("released", "--to", "Lead Agent", "version=1.4.0-patch.1", "step=promoted", "platform=ios", "detail=patch 1 live")
-        tool = os.path.join(repo, ".agent-team/skills/a-team-devops-agent/releases.py")
-        r = subprocess.run([sys.executable, tool, "html"], cwd=repo, capture_output=True, text=True, env=AGENT_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("1 releases -> .agent-team/assets/releases.html", r.stdout)
-        page = slurp(os.path.join(repo, ".agent-team/assets/releases.html"))
-        self.assertNotIn("two features </script>", page)                    # content can't end the script
-        rel = json.loads(re.search(r"const DATA = (.*);\n", page).group(1).replace("<\\/", "</"))["releases"][0]
-        self.assertEqual((rel["version"], rel["build"], rel["stage"]), ("1.4.0", "42", "uploaded"))   # Android isn't live yet
-        self.assertEqual(rel["platforms"], {"ios": "promoted", "android": "uploaded"})
-        self.assertEqual([p["n"] for p in rel["patches"]], [1])
-        self.assertIn("assets.py link releases <link>",
-                      slurp(os.path.join(repo, ".agent-team/skills/a-team-devops-agent/SKILL.md")))
 
 
 class Lanes(unittest.TestCase):
@@ -1419,31 +1387,6 @@ class Retrofit(unittest.TestCase):
         self.assertNotIn("retrofit", out)
         self.assertNotIn("duplicate", out)
 
-    def test_the_same_rule_under_another_heading_is_a_likely_overlap_that_never_blocks(self):
-        with open(os.path.join(self.repo, "CLAUDE.local.md"), "w") as f:
-            f.write("# My rules\n\n## Branching\nAlways work in a worktree under ../wt.\n\n## Secrets\nNever log API keys.\n")
-        code, out, _ = self.render("--dry-run")
-        self.assertIn("your '## Branching' (\"Always work in a worktree under ../wt.\") may cover the same rule as the "
-                      "framework's 'worktrees' section", out)
-        self.assertNotIn("your '## Secrets'", out)
-        self.assertNotIn("duplicate", out.split("-----")[0])
-        code, _, _ = self.render()                                            # an overlap alone doesn't block
-        self.assertEqual(code, 1)                                            # only the lead skill's conflict
-        self.assertIn("## Branching", slurp(os.path.join(self.repo, "CLAUDE.local.md")))
-
-    def test_a_single_word_in_the_text_names_no_section(self):
-        with open(os.path.join(self.repo, "CLAUDE.local.md"), "w") as f:
-            f.write("# My rules\n\n## Odds and ends\nThe old worktree folder is archived.\n\n## Coffee\nThe good beans are on the left.\n")
-        plan, _ = render.build_plan(EXAMPLE, self.repo)
-        found = [a["detail"] for a in plan.actions if a["action"] == "overlap"]
-        self.assertEqual(len(found), 1, found)
-        self.assertIn("your '## Odds and ends'", found[0])
-        self.assertIn("possible overlap", found[0])
-
-    def test_every_section_names_its_topic(self):
-        manifest = json.loads(slurp(os.path.join(SKILL, "templates", "manifest.json")))
-        for sec in manifest["claude_local"]["sections"]:
-            self.assertTrue(sec.get("keywords"), sec["id"])
 
     def test_no_two_manifest_entries_write_the_same_file(self):
         manifest = json.loads(slurp(os.path.join(SKILL, "templates", "manifest.json")))
@@ -1779,7 +1722,7 @@ class ReviewTool(unittest.TestCase):
         r = subprocess.run([sys.executable, self.tool, *args], cwd=self.repo, capture_output=True, text=True, env=AGENT_ENV)
         return r.returncode, r.stdout.strip(), r.stderr
 
-    def test_rounds_get_fixed_headings_and_the_page_reads_them(self):
+    def test_rounds_get_fixed_headings_that_the_plan_tool_reads(self):
         code, rel, err = self.review("start", "feat/save-cart", "--pr", "https://github.com/o/r/pull/40", "--sha", "a1b2c3d")
         self.assertEqual(code, 0, err)
         self.assertEqual(rel, ".agent-team/team/reviews/feat-save-cart.md")
@@ -1801,22 +1744,17 @@ class ReviewTool(unittest.TestCase):
         with open(path, "w") as f:
             f.write(text.rstrip("\n").rsplit("- Verdict: ", 1)[0] + "- Verdict: approved at b2c3d4e\n")
         self.assertTrue(slurp(path).rstrip().endswith("approved at b2c3d4e"))     # the DevOps Agent reads the last line
-        code, out, err = self.review("html")
-        self.assertEqual(code, 0, err)
-        self.assertIn("1 PRs, 2 rounds -> .agent-team/assets/reviews.html", out)
-        page = slurp(os.path.join(self.repo, ".agent-team/assets/reviews.html"))
-        self.assertNotIn("no </script> guard", page)                         # content can't end the script
-        data = json.loads(re.search(r"const DATA = (.*);\n", page).group(1).replace("<\\/", "</"))
-        pr = data["reviews"][0]
-        self.assertEqual((pr["branch"], pr["pr"]), ("feat/save-cart", "https://github.com/o/r/pull/40"))
-        self.assertEqual([r["kind"] for r in pr["rounds"]], ["changes", "approved"])
-        self.assertEqual(pr["rounds"][0]["gates"][0]["result"], "pass")
-        self.assertEqual(pr["rounds"][0]["findings"][0]["kind"], "blocking")
+        sys.path.insert(0, os.path.dirname(self.tool))
+        import review as review_tool
+        parsed = review_tool.parse(slurp(path), "feat-save-cart")
+        self.assertEqual((parsed["branch"], parsed["pr"]), ("feat/save-cart", "https://github.com/o/r/pull/40"))
+        self.assertEqual([r["kind"] for r in parsed["rounds"]], ["changes", "approved"])
+        self.assertEqual(parsed["rounds"][0]["gates"][0]["result"], "pass")
+        self.assertEqual(parsed["rounds"][0]["findings"][0]["kind"], "blocking")
         self.assertEqual(git(self.repo, "status", "--porcelain"), "")
         skill = slurp(os.path.join(self.repo, ".agent-team/skills/a-team-code-review-agent/SKILL.md"))
         self.assertIn("review.py start <branch> --pr <url> --sha <head SHA>", skill)
-        self.assertIn("## Your page", skill)
-        self.assertIn("assets.py link reviews <link>", skill)
+        self.assertNotIn("## Your page", skill)
 
 
 class InboxTool(unittest.TestCase):
@@ -1833,52 +1771,6 @@ class InboxTool(unittest.TestCase):
                            env=AGENT_ENV)
         return r.returncode, r.stdout.strip(), r.stderr
 
-    def test_a_hand_written_inbox_is_never_overwritten_and_adopt_keeps_its_numbering(self):
-        self.assertEqual(self.inbox("add", "A fresh question?", "--rec", "yes", "--waiting", "the user")[:2], (0, "D1"))
-        with open(self.path, "w") as f:                                    # a lead's inbox from before the tool
-            f.write("# Decisions\n\n- D1: first call, approved (2026-10-01)\n- **D41** pick a name, answered\n"
-                    "- D42: one owner, answered\n\nSee D12 in passing.\n")
-        code, _, err = self.inbox("add", "New question?", "--rec", "yes", "--waiting", "the user")
-        self.assertEqual(code, 4)
-        self.assertIn("Run `inbox.py adopt` first", err)
-        self.assertIn("- D42: one owner", slurp(self.path))                # untouched
-        code, out, _ = self.inbox("adopt")
-        self.assertEqual(code, 0)
-        self.assertIn("the next ID is D43", out)
-        legacy = os.path.join(os.path.dirname(self.path), "inbox-legacy.md")
-        self.assertIn("**D41** pick a name", slurp(legacy))
-        self.assertEqual(self.inbox("add", "New question?", "--rec", "yes", "--waiting", "the user")[:2], (0, "D43"))
-        self.assertEqual(self.inbox("adopt")[:2], (0, "nothing to adopt: every decision in the inbox is already in its tables"))
-
-    def test_the_lead_page_shows_every_decision_from_the_inbox(self):
-        self.inbox("add", "Start the builder?", "--rec", "Yes", "--waiting", "Builder Agent 1")
-        self.inbox("add", "Merge PR 4 </script>?", "--rec", "Yes", "--waiting", "DevOps Agent")
-        self.inbox("add", "Delete the old branch?", "--rec", "No", "--waiting", "DevOps Agent", "--stop-and-ask")
-        self.inbox("answer", "D1", "yes, after the review")
-        self.inbox("supersede", "D2", "the user merged it themselves")
-        code, out, err = self.inbox("html")
-        self.assertEqual(code, 0, err)
-        self.assertIn("1 open, 1 answered, 1 settled -> .agent-team/assets/decisions.html", out)
-        page = slurp(os.path.join(self.repo, ".agent-team/assets/decisions.html"))
-        self.assertNotIn("/*THEME*/", page)                                 # the shared theme is in
-        self.assertIn("--accent:", page)
-        self.assertNotIn("Merge PR 4 </script>", page)                       # content can't end the script
-        data = json.loads(re.search(r"const DATA = (.*);\n", page).group(1).replace("<\\/", "</"))
-        self.assertEqual([o["id"] for o in data["open"]], ["D3"])
-        self.assertTrue(data["open"][0]["stop"])
-        self.assertEqual(data["answered"][0]["words"], "yes, after the review")
-        self.assertEqual(data["closed"][0]["settled"], "the user merged it themselves")
-        self.assertEqual(git(self.repo, "status", "--porcelain"), "")        # the page is personal
-        tool = os.path.join(self.repo, ".agent-team/skills/a-team/assets.py")
-        run_tool = lambda *a: subprocess.run([sys.executable, tool, *a], cwd=self.repo, capture_output=True, text=True, env=AGENT_ENV)
-        self.assertEqual(run_tool("link", "decisions").returncode, 1)        # nothing published yet
-        self.assertEqual(run_tool("link", "decisions", "https://claude.ai/artifact/abc").returncode, 0)
-        self.assertEqual(run_tool("link", "decisions").stdout.strip(), "https://claude.ai/artifact/abc")
-        self.assertIn("decisions\thttps://claude.ai/artifact/abc", run_tool("links").stdout)
-        duties = slurp(os.path.join(self.repo, ".agent-team/skills/a-team/lead-duties.md"))
-        self.assertIn("## Your page", duties)
-        self.assertIn("inbox.py html", duties)
-        self.assertIn("assets.py link decisions <link>", duties)
 
     def test_ids_come_from_the_tool_and_answers_are_kept_word_for_word(self):
         self.assertEqual(self.inbox("add", "Start the builder?", "--rec", "Yes", "--waiting", "Builder Agent 1")[1], "D1")
@@ -2747,94 +2639,6 @@ class MessageContract(unittest.TestCase):
         self.assertIn("## Your notes", text)
         self.assertIn("**What's still open:** `msg.py open`", text)
 
-    def test_the_github_page_shows_each_pr_in_its_stage(self):
-        req = lambda pr, branch, hold="null": self.new("s-b1", "merge_request", "--to", "DevOps Agent", f"pr={pr}",
-                                                       f"branch={branch}", 'files_touched=["a.py"]', 'gates=["npm test"]',
-                                                       "reviewed_sha=a1b2c3d", "worktree=null", f"hold_until={hold}",
-                                                       "board_check=null").stdout
-        first = json.loads(req("https://github.com/o/r/pull/40", "feat/cart").split("```json", 1)[1].rsplit("```", 1)[0])
-        req("https://github.com/o/r/pull/41", "feat/banner </script>")
-        req("https://github.com/o/r/pull/42", "feat/later", hold="PR 40 merged")
-        self.new("s-gh", "merged", "--to", "Builder Agent 1", "--re", first["id"], "pr=https://github.com/o/r/pull/40", "merge_sha=9f8e7d6")
-        self.new("s-gh", "cleanup_done", "--to", "Builder Agent 1", "branch=feat/cart", 'removed=["worktree", "local_branch"]', "kept=null")
-        second = [json.loads(l)["msg"] for l in open(os.path.join(self.repo, ".agent-team/team/messages.jsonl"))
-                  if '"pull/41"' in l and '"merge_request"' in l][0]
-        self.new("s-gh", "merge_blocked", "--to", "Builder Agent 1", "--re", second["id"], "pr=https://github.com/o/r/pull/41",
-                 "blocker=conflict", 'files=["a.py"]', "failing_check=null", "log_line=null", "needed=rebase onto main")
-        tool = os.path.join(self.repo, ".agent-team/skills/a-team-devops-agent/merges.py")
-        r = subprocess.run([sys.executable, tool, "html"], cwd=self.repo, capture_output=True, text=True, env=AGENT_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("3 PRs (1 held, 1 blocked, 1 done) -> .agent-team/assets/merges.html", r.stdout)
-        page = slurp(os.path.join(self.repo, ".agent-team/assets/merges.html"))
-        self.assertNotIn("banner </script>", page)                           # content can't end the script
-        data = json.loads(re.search(r"const DATA = (.*);\n", page).group(1).replace("<\\/", "</"))
-        stages = {p["pr"].rsplit("/", 1)[1]: p["stage"] for p in data["prs"]}
-        self.assertEqual(stages, {"40": "done", "41": "blocked", "42": "held"})
-        listed = subprocess.run([sys.executable, tool, "list"], cwd=self.repo, capture_output=True, text=True, env=AGENT_ENV).stdout
-        self.assertTrue(listed.startswith("held\t"), listed)
-        skill = slurp(os.path.join(self.repo, ".agent-team/skills/a-team-devops-agent/SKILL.md"))
-        self.assertIn("## Your page", skill)
-        self.assertIn("assets.py link merges <link>", skill)
-
-    def test_the_github_page_shows_each_pr_in_its_stage(self):
-        def req(pr, branch, hold="null"):
-            out = self.new("s-b1", "merge_request", "--to", "DevOps Agent", f"pr={pr}", f"branch={branch}",
-                           'files_touched=["a.py"]', 'gates=["npm test"]', "reviewed_sha=a1b2c3d", "worktree=null",
-                           f"hold_until={hold}", "board_check=null").stdout
-            return json.loads(out.split("```json", 1)[1].rsplit("```", 1)[0])["id"]
-        first = req("https://github.com/o/r/pull/40", "feat/cart")
-        second = req("https://github.com/o/r/pull/41", "feat/banner </script>")
-        req("https://github.com/o/r/pull/42", "feat/later", hold="PR 40 merged")
-        self.new("s-gh", "merged", "--to", "Builder Agent 1", "--re", first, "pr=https://github.com/o/r/pull/40", "merge_sha=9f8e7d6")
-        self.new("s-gh", "cleanup_done", "--to", "Builder Agent 1", "branch=feat/cart", 'removed=["worktree", "local_branch"]', "kept=null")
-        self.new("s-gh", "merge_blocked", "--to", "Builder Agent 1", "--re", second, "pr=https://github.com/o/r/pull/41",
-                 "blocker=conflict", 'files=["a.py"]', "failing_check=null", "log_line=null", "needed=rebase onto main")
-        tool = os.path.join(self.repo, ".agent-team/skills/a-team-devops-agent/merges.py")
-        r = subprocess.run([sys.executable, tool, "html"], cwd=self.repo, capture_output=True, text=True, env=AGENT_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("3 PRs (1 held, 1 blocked, 1 done) -> .agent-team/assets/merges.html", r.stdout)
-        page = slurp(os.path.join(self.repo, ".agent-team/assets/merges.html"))
-        self.assertNotIn("banner </script>", page)                           # content can't end the script
-        data = json.loads(re.search(r"const DATA = (.*);\n", page).group(1).replace("<\\/", "</"))
-        stages = {p["pr"].rsplit("/", 1)[1]: p["stage"] for p in data["prs"]}
-        self.assertEqual(stages, {"40": "done", "41": "blocked", "42": "held"})
-        listed = subprocess.run([sys.executable, tool, "list"], cwd=self.repo, capture_output=True, text=True, env=AGENT_ENV).stdout
-        self.assertTrue(listed.startswith("held\t"), listed)
-        skill = slurp(os.path.join(self.repo, ".agent-team/skills/a-team-devops-agent/SKILL.md"))
-        self.assertIn("## Your page", skill)
-        self.assertIn("assets.py link merges <link>", skill)
-
-    def test_the_design_page_follows_each_item_from_request_to_qa(self):
-        self.new("s-pm", "design_request", "--to", "Design Agent", "--item", "ITEM-7", "story_path=docs/product/items/ITEM-7.md",
-                 'screens=["Cart"]', 'states=["empty", "saved"]', "waiting=Builder Agent 1")
-        self.new("s-pm", "design_request", "--to", "Design Agent", "--item", "ITEM-8", "story_path=docs/product/items/ITEM-8.md",
-                 'screens=["Share"]', "states=[]", "waiting=Builder Agent 1")
-        briefs = os.path.join(self.repo, ".agent-team/design/briefs")
-        os.makedirs(briefs, exist_ok=True)
-        with open(os.path.join(briefs, "ITEM-8.md"), "w") as f:
-            f.write("# ITEM-8: Share a cart </script>\n\nA share sheet with a link.\n")
-        self.new("s-design", "design_approved", "--to", "Product Manager Agent", "--item", "ITEM-7",
-                 "reference=https://claude.ai/artifact/X (artboard Cart.dc.html)", "pr=null", 'screens=["Cart"]')
-        qa = self.new("s-pm", "design_qa_request", "--to", "Design Agent", "--item", "ITEM-7", "pr=https://github.com/o/r/pull/40",
-                      'screens=["Cart"]', "how_to_run=npm run dev").stdout
-        qa_id = json.loads(qa.split("```json", 1)[1].rsplit("```", 1)[0])["id"]
-        self.new("s-design", "design_qa_result", "--to", "Product Manager Agent", "--item", "ITEM-7", "--re", qa_id,
-                 "result=differences", 'differences=[{"screen": "Cart", "artboard": "Cart.dc.html", "what": "badge is 2px low"}]')
-        tool = os.path.join(self.repo, ".agent-team/skills/a-team-design-agent/screens.py")
-        r = subprocess.run([sys.executable, tool, "html"], cwd=self.repo, capture_output=True, text=True, env=AGENT_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("2 items -> .agent-team/assets/screens.html", r.stdout)
-        page = slurp(os.path.join(self.repo, ".agent-team/assets/screens.html"))
-        self.assertNotIn("Share a cart </script>", page)                     # content can't end the script
-        data = json.loads(re.search(r"const DATA = (.*);\n", page).group(1).replace("<\\/", "</"))
-        items = {d["item"]: d for d in data["items"]}
-        self.assertEqual((items["ITEM-7"]["stage"], items["ITEM-8"]["stage"]), ("qa_differences", "briefed"))
-        self.assertEqual(items["ITEM-7"]["qa"]["differences"][0]["what"], "badge is 2px low")
-        self.assertEqual(items["ITEM-7"]["pr"], "https://github.com/o/r/pull/40")
-        self.assertEqual(items["ITEM-8"]["brief"]["title"], "ITEM-8: Share a cart </script>")
-        skill = slurp(os.path.join(self.repo, ".agent-team/skills/a-team-design-agent/SKILL.md"))
-        self.assertIn("## Your page", skill)
-        self.assertIn("assets.py link screens <link>", skill)
 
     def test_a_handoff_is_built_from_the_log_and_the_notes(self):
         sent = self.new("s-b1", "merge_request", "--to", "DevOps Agent", "pr=40", "branch=feat/cart",
@@ -2861,7 +2665,7 @@ class MessageContract(unittest.TestCase):
         self.assertIn("never from memory", standup)
         self.assertIn("run `msg.py open`", standup)
 
-    def test_the_builder_plan_is_a_file_and_the_builds_page_follows_it(self):
+    def test_the_builder_plan_is_a_file_and_the_list_follows_it(self):
         tool = os.path.join(self.repo, ".agent-team/skills/a-team-builder-agent/plan.py")
         plan = lambda *a: subprocess.run([sys.executable, tool, *a], cwd=self.repo, capture_output=True, text=True, env=AGENT_ENV)
         r = plan("new", "ITEM-12", "--branch", "feat/save-cart", "--title", "Save cart </script>")
@@ -2887,23 +2691,15 @@ class MessageContract(unittest.TestCase):
         self.new("s-rev", "review_result", "--to", "Builder Agent 1", "--item", "ITEM-12", "--re", asked_id, "pr=https://github.com/o/r/pull/40",
                  "verdict=changes_needed", "sha=a1b2c3d", "review_file=.agent-team/team/reviews/feat-save-cart.md",
                  'findings=[{"file": "a.py", "line": 3, "issue": "x", "needed": "y", "blocking": true}]')
-        r = plan("html")
+        r = plan("list")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("1 plans -> .agent-team/assets/builds.html", r.stdout)
-        page = slurp(os.path.join(self.repo, ".agent-team/assets/builds.html"))
-        self.assertNotIn("Save cart </script>", page)                         # content can't end the script
-        data = json.loads(re.search(r"const DATA = (.*);\n", page).group(1).replace("<\\/", "</"))
-        p = data["plans"][0]
-        self.assertEqual((p["item"], p["stage"], p["pr"]), ("ITEM-12", "changes", "https://github.com/o/r/pull/40"))
-        self.assertEqual(p["criteria"][0]["evidence"], [{"name": "web-1.png", "file": True, "present": True},
-                                                        {"name": "test_saves_cart", "file": False, "present": False}])
-        self.assertEqual(p["title"], "ITEM-12: Save cart </script>")
+        self.assertEqual(r.stdout.strip(), "changes\tITEM-12\tfeat/save-cart\thttps://github.com/o/r/pull/40")
+        self.assertNotEqual(plan("html").returncode, 0)                       # there are no pages
         skill = slurp(os.path.join(self.repo, ".agent-team/skills/a-team-builder-agent/SKILL.md"))
         self.assertIn("plan.py new <item> --branch <branch>", skill)
         self.assertIn("`ref` set to the plan file's path", skill)
         self.assertIn("copied from the plan file", skill)
         self.assertIn("plan.py show <item>", skill)
-        self.assertIn("assets.py link builds <link>", skill)
 
     def test_check_takes_the_message_as_it_arrived_in_one_step(self):
         out = self.new("s-b1", "blocked", "--to", "Product Manager Agent", "--item", "ITEM-12",
@@ -3133,7 +2929,7 @@ class TypedMessageSweep(unittest.TestCase):
         types = set(json.load(open(os.path.join(repo, ".agent-team/skills/a-team/messages.schema.json")))["$defs"])
         for gone in ("design_request", "design_qa_result", "review_request", "merge_request", "design_system_push"):
             self.assertNotIn(gone, types, gone)
-        for kept in ("assign", "blocked", "triage", "rollup", "relay", "note", "lead_handover"):
+        for kept in ("assign", "blocked", "triage", "rollup", "relay", "note"):
             self.assertIn(kept, types, kept)
         team = slurp(os.path.join(repo, ".agent-team/skills/a-team/SKILL.md"))
         self.assertNotIn("`review_request`", team)

@@ -74,12 +74,6 @@ Start each round with `python3 {{paths.skills}}/a-team-code-review-agent/review.
 
 An approval with an empty section isn't valid: it must show what was checked.
 
-## Your page
-Every agent owns one page that shows its work; yours is the review ledger: each PR with its rounds, verdicts and open findings.
-- After each round, run `python3 {{paths.skills}}/a-team-code-review-agent/review.py html`. It writes `{{paths.assets_rel}}/reviews.html` from the review files.
-- Publish that file with the Artifact tool where this session has it. Record the link the first time (`python3 {{paths.skills}}/a-team/assets.py link reviews <link>`), then republish to it (`assets.py link reviews` prints it), so the user's link never changes.
-- Where the Artifact tool isn't available, the `review_result` messages are the record.
-
 ## Findings and approval
 - **Only blocking findings hold the merge.** Suggestions are recorded and sent, but hold nothing.
 - **Changes needed:** write the round to the review file, then send the requester a `review_result` (`verdict: changes_needed`, with each finding: file, line, issue, what's needed, and whether it blocks). Never post them as PR comments.

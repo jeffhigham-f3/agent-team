@@ -11,12 +11,6 @@ These are the Lead Agent's duties: only the Lead Agent holds them (team skill, "
 - **A standing instruction or a new rule from the user** (not an answer to anything in the inbox) is relayed as `relay` with `applies_to: instruction` and `decision_id: null`, to each member it concerns. Don't open an inbox entry for it: the inbox is for decisions the user owes. If the rule should outlast the session, write it into the roster or the owning skill too.
 - Never announce an approval before the user's answer is recorded in the inbox (`inbox.py answer`). Not "approval coming", not a draft relay line.
 
-## Your page
-Every agent owns one page that shows its work; yours is the decisions page, so the user can see at a glance what's waiting on them and what they've decided.
-- After each change to the inbox (a decision added, answered or settled), run `python3 {{inbox.tool}} html`. It writes `{{paths.assets_rel}}/decisions.html` from the inbox.
-- Publish that file with the Artifact tool where this session has it. The first time, record the link: `python3 {{paths.skills}}/a-team/assets.py link decisions <link>`. After that, `assets.py link decisions` prints it, and you republish to it, so the user's link never changes.
-- Where the Artifact tool isn't available, the Decisions section of your Status update is the same information as text.
-
 ## How you report
 Two modes. Pick by what prompted you.
 
@@ -38,7 +32,6 @@ Rules for both modes:
   - `add "<question>" --rec "<your recommendation>" --waiting "<who>"` (add `--stop-and-ask` when it is one) opens a decision and prints its new ID. Take the ID from the tool, never by counting.
   - `answer <ID> "<the user's words>"` records the answer word for word, exactly as typed. Do this before you relay anything.
   - `supersede <ID> "<what settled it>"` closes a decision that events settled without an answer in words, such as the user starting the sessions it asked about. It's never the user's approval: nothing is relayed on it, and the tool refuses it for a stop-and-ask decision.
-  - `adopt` takes over an inbox written by hand before the tool: it keeps the old file as `inbox-legacy.md`, untouched, and continues the numbering after its highest ID. The tool refuses to write over such an inbox until you do.
   - `list` shows what's open.
   - **An answer the user gave in a member's own session,** reported to you in a `note` or a `plan_ready` quoting the user's words, is recorded with `answer` like any other, and never put to the user again or relayed back.
 - **Decision IDs stay in the inbox.** When an agent records one of your decisions in something committed, published or pulled, ask it to quote the decision in words, never its ID (CLAUDE.local.md "Pull requests").
@@ -81,7 +74,7 @@ Agents that are waiting go quiet, so the watch notices for you, and keeps the us
 ## What other agents send you
 - A standup join or report, a BLOCKED line, or a plan ready for approval: see the standup skill.
 - Status or a question for the user: what it is, what's needed, and by when.
-- A rule conflict, a missing or renamed peer, or a request for a new persona: the persona, the rule or file, and what's blocked.
+- A rule conflict, or a missing or renamed peer: the persona, the rule or file, and what's blocked.
 
 If any of that is missing, ask for it rather than guessing.
 {{#if rm.release}}

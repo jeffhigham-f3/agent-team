@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
-"""The Code Review Agent's review files, and its page.
+"""The Code Review Agent's review files.
 
   review.py start BRANCH --pr URL --sha SHA [--plan WHERE]
       Add a round to .agent-team/team/reviews/<branch-slug>.md (creating the
       file with its header the first time) with the round's fixed headings,
       ready to fill in: Gates, Evidence, Findings and the Verdict line.
       Prints the file's path.
-  review.py html [--out PATH]
-      The Code Review Agent's page from every review file: totals, each PR with its
-      rounds, verdicts and open findings. Written to
-      .agent-team/assets/reviews.html from review.html beside this tool.
-
 A review file looks like this; the parser reads these headings and tables,
 and anything else in a round is kept as notes:
 
@@ -32,7 +27,6 @@ Standard library only; Python 3.9+.
 """
 
 import datetime as dt
-import importlib.util
 import os
 import re
 import subprocess
@@ -128,18 +122,6 @@ def parse(text, name):
     return review
 
 
-def load_all():
-    folder = reviews_dir()
-    if not os.path.isdir(folder):
-        return []
-    out = []
-    for name in sorted(os.listdir(folder)):
-        if name.endswith(".md"):
-            with open(os.path.join(folder, name), encoding="utf-8") as f:
-                out.append(parse(f.read(), name[:-3]))
-    return out
-
-
 def start(branch, pr, sha, plan=None):
     folder = reviews_dir()
     os.makedirs(folder, exist_ok=True)
@@ -159,17 +141,6 @@ def start(branch, pr, sha, plan=None):
     return path
 
 
-def load_assets():
-    for folder in ("a-team", "team"):
-        path = os.path.join(HERE, "..", folder, "assets.py")
-        if os.path.exists(path):
-            spec = importlib.util.spec_from_file_location("agent_team_assets", path)
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
-            return module
-    raise SystemExit("review.py: assets.py not found beside the team skill")
-
-
 def main(argv):
     cmd, rest = (argv[0], argv[1:]) if argv else (None, [])
     opts, args = {}, []
@@ -181,14 +152,6 @@ def main(argv):
             args.append(rest.pop(0))
     if cmd == "start" and len(args) == 1 and "pr" in opts and "sha" in opts:
         print(os.path.relpath(start(args[0], opts["pr"], opts["sha"], opts.get("plan")), main_checkout()))
-        return 0
-    if cmd == "html" and not args:
-        assets = load_assets()
-        reviews = load_all()
-        data = {"generated": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), "reviews": reviews}
-        out = assets.render(os.path.join(HERE, "review.html"), data, opts.get("out"), name="reviews", title="Reviews")
-        rounds = sum(len(r["rounds"]) for r in reviews)
-        print(f"{len(reviews)} PRs, {rounds} rounds -> {os.path.relpath(out, main_checkout())}")
         return 0
     sys.stderr.write(__doc__)
     return 2
