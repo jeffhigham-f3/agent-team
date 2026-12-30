@@ -5,4 +5,8 @@ What each version means for a team running the framework. A team gets these at i
 ## 1.0.0 (2026-12-29)
 
 ### Added
-- **The first public version:** the `/agent-team` installer, six agents (Lead, Product Manager, Builder, Code Review, DevOps and Design), six shared skills, and the typed message contract between them.
+- **The first public version.**
+  - **The installer:** `/agent-team` interviews you, shows a dry run, and writes only git-excluded files. An update never overwrites a file you edited.
+  - **Six agents:** Lead, Product Manager, Builder, Code Review, DevOps and Design, each in its own session, with six shared skills and a typed message contract between them.
+  - **Any board:** files in the repo, Jira, GitHub Issues, or another tool through a board playbook the Product Manager writes with you.
+  - **Any release process:** the DevOps Agent learns how your project ships, writes a release playbook with you, and asks before every step that reaches users.

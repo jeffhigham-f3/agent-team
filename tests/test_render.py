@@ -176,11 +176,10 @@ class Install(unittest.TestCase):
         interview = slurp(os.path.join(SKILL, "reference", "interview.md"))
         for key in EXAMPLE:
             self.assertIn(f"`{key}.", interview, f"interview.md has no row for {key}")
-        readme, reference = (slurp(os.path.join(root, p)) for p in ("README.md", "docs/reference.md"))
+        readme = slurp(os.path.join(root, "README.md"))
         for command in ("/a-team-lead-agent", "/a-team-product-manager-agent", "/a-team-design-agent", "/a-team-devops-agent",
                         "/a-team-builder-agent", "/a-team-code-review-agent"):
             self.assertIn(f"`{command}`", readme, command)
-            self.assertIn(f"`{command}`", reference, command)
 
     def test_idempotent(self):
         run(EXAMPLE, self.repo)
@@ -2928,17 +2927,17 @@ class Presentation(unittest.TestCase):
         shared = {f["out"].split("/")[-2] for f in self.manifest["files"]
                   if f["out"].endswith("/SKILL.md") and f["when"] == "team.enabled"}
         self.assertEqual(self.fact("shared skills"), len(shared))
-        reference = slurp(os.path.join(ROOT, "docs/reference.md"))
+        readme = slurp(os.path.join(ROOT, "README.md"))
         for skill in shared:
             self.assertIn(f'<span class="cmd">/{skill}</span>', self.index)
-            self.assertIn(f"- `/{skill}`:", reference)
+            self.assertIn(f"- `/{skill}`:", readme)
         readme = slurp(os.path.join(ROOT, "README.md"))
         self.assertIn(f"**{len(EXAMPLE['agents'])} agents**", readme)
         self.assertIn(f"**{len(shared)} shared skills**", readme)
         self.assertIn(f"**{len(self.types)} message types", readme)
 
     def test_the_readme_links_and_images_exist(self):
-        for doc in ("README.md", "docs/reference.md"):
+        for doc in ("README.md",):
             text = slurp(os.path.join(ROOT, doc))
             links = re.findall(r'(?:src|srcset)="([^"]+)"|\]\(([^)]+)\)', text)
             self.assertTrue(links)
